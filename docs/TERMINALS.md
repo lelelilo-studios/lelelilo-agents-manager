@@ -97,10 +97,10 @@ needs the terminal service when it is not running, is greyed out and says why wh
 A phone's keyboard lacks the keys a terminal program needs. On a touch screen the typing page adds a pad
 under the terminal. It always fits the width, and nothing in it scrolls:
 
-| | | | | | |
-|---|---|---|---|---|---|
-| Esc | Tab | Page Up | Up | Page Down | Enter |
-| Shift+Tab | ⋯ | Left | Down | Right | (the same Enter: one tall key) |
+| | | | | | | |
+|---|---|---|---|---|---|---|
+| Wheel up | Esc | Tab | Page Up | Up | Page Down | Enter |
+| Wheel down | Shift+Tab | ⋯ | Left | Down | Right | (the same Enter: one tall key) |
 
 | The pad | With the rare keys shown |
 |---|---|
@@ -108,14 +108,20 @@ under the terminal. It always fits the width, and nothing in it scrolls:
 
 (The agent in the pictures is a stand-in that plays the part.)
 
+- The two keys at the left edge, a mouse with an arrow, are the mouse wheel: they scroll up and down the way a
+  wheel does on a computer. One press is three notches, and a held key glides one notch at a time. A program
+  that takes the mouse, such as Claude Code in full screen, scrolls its own view, and nothing is typed into
+  it. To a program that does not, a wheel inside tmux is the Up or Down arrow, on a computer as well as here.
 - The arrows sit where they sit on a keyboard, with Page Up and Page Down beside Up.
-- A held arrow or Page key repeats: after about a third of a second, then about 14 times a second. It stops
-  when you lift the finger, slide off the key, or leave the page.
+- A held wheel key, arrow or Page key repeats: after about a third of a second, then about 14 times a second.
+  It stops when you lift the finger, slide off the key, or leave the page.
 - `⋯` shows one more row with the rare keys: Ctrl+C (stop), Ctrl+O (expand), Ctrl+B (the tmux prefix) and
   Ctrl+End (jump to the latest output). That row closes again after one press, so Ctrl+C is not hit by
   accident.
-- The keys never take the focus, so the phone's own keyboard stays as it is, open or closed. The text-size
-  buttons and the keys button behave the same way. The page keeps everything above the on-screen keyboard.
+- The phone's own keyboard comes up when you tap in the terminal, and only then. The pad's keys, the
+  text-size buttons and the keys button never bring it up, and never close it while you type. Once you put
+  the keyboard away it stays away until you tap in the terminal again. A real keyboard connected to the
+  phone or tablet types all the while. The page keeps everything above the on-screen keyboard.
 
 The keys button in the bar shows or hides the pad on any device, and the choice is remembered there. The
 pad starts shown on a touch screen and hidden elsewhere. A touch screen that reports itself as a mouse can

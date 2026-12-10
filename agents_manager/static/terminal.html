@@ -52,9 +52,10 @@
   <div class="tp-live"><span id="tp-live-label">Live screen</span></div>
   <pre id="tp-screen" class="screen" aria-label="Terminal screen, view only"></pre>
 </div>
-<!-- The keys a phone's keyboard lacks, as a pad that always fits the width: arrows where they are on a keyboard, Page Up
-     and Page Down beside Up, one tall Enter. The "more" key shows one more row for the rare keys; that row goes away
-     after one press, so Ctrl+C is never hit by accident. Held down, an arrow or a Page key repeats. -->
+<!-- The keys a phone's keyboard lacks, as a pad that always fits the width: at the left edge the mouse wheel as two
+     keys (scroll up, scroll down), then arrows where they are on a keyboard, Page Up and Page Down beside Up, one tall
+     Enter. The "more" key shows one more row for the rare keys; that row goes away after one press, so Ctrl+C is
+     never hit by accident. Held down, a wheel key, an arrow or a Page key repeats. -->
 <div id="tp-keys" class="tp-keys" role="toolbar" aria-label="Keys that phone keyboards lack" hidden>
   <div id="tp-more" class="tp-more" hidden>
     <button type="button" data-key="ctrl-c" aria-label="Control C: stop what is running">Ctrl+C<small>stop</small></button>
@@ -63,12 +64,14 @@
     <button type="button" data-key="ctrl-end" aria-label="Control End: jump to the latest output">Ctrl+End<small>latest</small></button>
   </div>
   <div class="tp-pad">
+    <button type="button" class="wheel" data-key="wheel-up" data-repeat aria-label="Scroll up, as a mouse wheel does"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5 12 1.5 16 5.5"/><rect x="6.5" y="8.5" width="11" height="14" rx="5.5"/><path d="M12 12v3"/></svg></button>
     <button type="button" data-key="esc" aria-label="Escape">Esc</button>
     <button type="button" data-key="tab">Tab</button>
     <button type="button" class="arrow" data-key="pgup" data-repeat aria-label="Page up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l6-6 6 6M6 18.5l6-6 6 6"/></svg></button>
     <button type="button" class="arrow" data-key="up" data-repeat aria-label="Up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
     <button type="button" class="arrow" data-key="pgdn" data-repeat aria-label="Page down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.5l6 6 6-6M6 11.5l6 6 6-6"/></svg></button>
     <button type="button" class="enter" data-key="enter" aria-label="Enter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v7a3 3 0 0 1-3 3H6M10 10.5 5.5 15l4.5 4.5"/></svg></button>
+    <button type="button" class="wheel" data-key="wheel-down" data-repeat aria-label="Scroll down, as a mouse wheel does"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="1.5" width="11" height="14" rx="5.5"/><path d="M12 5v3"/><path d="M8 18.5 12 22.5 16 18.5"/></svg></button>
     <button type="button" data-key="shift-tab" aria-label="Shift Tab"><svg class="shift" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5 5 12h4v6.5h6V12h4Z"/></svg>Tab</button>
     <button type="button" id="tp-more-toggle" aria-expanded="false" aria-controls="tp-more" aria-label="More keys: Control C, Control O, Control B, latest"><svg class="dots" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h.01M12 12h.01M18 12h.01"/></svg></button>
     <button type="button" class="arrow" data-key="left" data-repeat aria-label="Left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11.5 5.5 5 12l6.5 6.5"/></svg></button>

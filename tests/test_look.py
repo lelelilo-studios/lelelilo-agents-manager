@@ -232,8 +232,27 @@ class Looks(unittest.TestCase):
         self.assertRegex(css, r"\.tp-frame, \.tp-view \{[^}]*background: var\(--term\)")
         simple = css[css.index("==== the Simple look"):]
         self.assertNotIn("--term", simple)
-        # The pad: six columns, two rows, one tall gold Enter; in Simple the keys are solid.
-        self.assertRegex(css, r"\.tp-pad \{[^}]*grid-template-columns: repeat\(6, minmax\(0, 1fr\)\); grid-template-rows: 46px 46px")
+        # The pad: seven columns, two rows, one tall gold Enter; in Simple the keys are solid.
+        self.assertRegex(css, r"\.tp-pad \{[^}]*grid-template-columns: repeat\(7, minmax\(0, 1fr\)\); grid-template-rows: 46px 46px")
+        # Its left column is the mouse wheel as two keys, up over down, and they repeat while held. To a program that
+        # asked for the mouse they send what a wheel sends; to any other the arrows, as the terminal does on a PC.
+        pad = page[page.index('<div class="tp-pad">'):]
+        self.assertEqual(re.findall(r'data-key="([a-z-]+)"', pad),
+                         ["wheel-up", "esc", "tab", "pgup", "up", "pgdn", "enter", "wheel-down", "shift-tab", "left", "down", "right"])
+        for key in ("wheel-up", "wheel-down"):
+            self.assertIn('class="wheel" data-key="%s" data-repeat aria-label="Scroll ' % key, pad)
+        self.assertIn('if (mouse && mouse !== "none" && mouse !== "x10") {', js)
+        self.assertIn('send(("\\x1b[<" + (up ? 64 : 65) + ";"', js)
+        self.assertIn('} else for (let i = 0; i < notches; i++) sendKey(up ? "up" : "down");', js)
+        self.assertIn(':root:not([data-look="glass"]) .tp-keys .wheel { background: #', simple)
+        # A phone's own keyboard comes up after a tap in the terminal, and only then: until that tap, and again once
+        # the keyboard was put away, the terminal's text field asks for none (Android shows it on any tap while a
+        # text field has the focus, so every pad key used to open it). Only where there is a touch screen.
+        self.assertIn('const TOUCH = navigator.maxTouchPoints > 0 || matchMedia("(pointer: coarse)").matches;', js)
+        self.assertIn("const t = term(), field = TOUCH && t && t.textarea;", js)
+        self.assertIn('else if (field.getAttribute("inputmode") !== "none") field.setAttribute("inputmode", "none");', js)
+        self.assertIn('doc.addEventListener("mousedown", () => {', js)
+        self.assertIn('if (!VIEW) visualViewport.addEventListener("resize", watchKeyboard);', js)
         self.assertRegex(css, r"\.tp-keys \.enter \{[^}]*grid-row: span 2;[^}]*var\(--gold-fill\)")
         self.assertIn(':root:not([data-look="glass"]) .tp-keys button { background: #', simple)
 

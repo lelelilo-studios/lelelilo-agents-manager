@@ -833,13 +833,14 @@ body.tp {
 .tp-msg code { font: 14px/1.4 var(--mono); background: var(--inset); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 8px 12px; color: var(--ink); }
 
 /* ---- the keys a phone's keyboard lacks: a pad that always fits the width (nothing scrolls sideways). Two rows of
-        six: Esc Tab | PgUp Up PgDn | Enter, then Shift+Tab More | Left Down Right | (Enter again: two rows tall). ---- */
+        seven: Wheel up | Esc Tab | PgUp Up PgDn | Enter, then Wheel down | Shift+Tab More | Left Down Right | (Enter
+        again: two rows tall). ---- */
 .tp-keys {
   touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
   padding: 9px max(9px, env(safe-area-inset-right)) max(9px, env(safe-area-inset-bottom)) max(9px, env(safe-area-inset-left));
   border-width: 1px 0 0; border-radius: 20px 20px 0 0; box-shadow: inset 0 1px 0 var(--rim);
 }
-.tp-pad { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: 46px 46px; gap: 6px; max-width: 560px; margin: 0 auto; }
+.tp-pad { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: 46px 46px; gap: 6px; max-width: 600px; margin: 0 auto; }
 /* The rare keys, shown by the "more" key: one row over the pad, lying on the terminal's last lines so that the
    terminal keeps its size (a resize would make everything in it redraw). Solid, so those lines do not read through. */
 .tp-more {
@@ -858,7 +859,17 @@ body.tp {
 .tp-keys button svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .tp-keys button svg.shift { width: 15px; height: 15px; }
 .tp-keys button svg.dots { stroke-width: 3.2; }
-.tp-keys .arrow { background: linear-gradient(180deg, rgba(255, 255, 255, 0.21), rgba(255, 255, 255, 0.1)); }      /* the six that move: a shade lighter, so the pad reads as a pad */
+.tp-keys .arrow, .tp-keys .wheel { background: linear-gradient(180deg, rgba(255, 255, 255, 0.21), rgba(255, 255, 255, 0.1)); }      /* the eight that move or scroll: a shade lighter, so the pad reads as a pad */
+.tp-keys .wheel svg { width: 25px; height: 25px; stroke-width: 1.9; }      /* a mouse and the way its wheel is turned */
+@media (max-width: 380px) {      /* narrow phones: seven keys across still hold their words */
+  .tp-keys button { font-size: 13.5px; }
+  .tp-keys button svg.shift { width: 13px; height: 13px; }
+}
+@media (max-width: 340px) {
+  .tp-pad { gap: 5px; }
+  .tp-keys button { font-size: 12.5px; gap: 1px; }
+  .tp-keys button svg.shift { width: 11px; height: 11px; }
+}
 .tp-keys .enter {      /* the one key that answers: tall, and the only one in colour */
   grid-row: span 2; color: var(--on-gold); background: var(--gold-fill); border-color: rgba(255, 255, 255, 0.45);
   border-bottom-color: rgba(0, 0, 0, 0.5); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 2px 0 rgba(0, 0, 0, 0.5);
@@ -1116,7 +1127,8 @@ main.login .brand-mark { width: 30px; height: 30px; }
 :root:not([data-look="glass"]) .tp-keys { background: var(--surface); box-shadow: none; }
 :root:not([data-look="glass"]) .tp-more { background: var(--surface-2); box-shadow: none; }
 :root:not([data-look="glass"]) .tp-keys button { background: #262d3f; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.42); }
-:root:not([data-look="glass"]) .tp-keys .arrow { background: #313a50; }
+:root:not([data-look="glass"]) .tp-keys .arrow,
+:root:not([data-look="glass"]) .tp-keys .wheel { background: #313a50; }
 :root:not([data-look="glass"]) .tp-keys .enter { background: var(--gold); }
 :root:not([data-look="glass"]) .tp-keys button:active,
 :root:not([data-look="glass"]) .tp-keys button.down,

@@ -26,7 +26,7 @@ terminals are stand-ins that play the part.
   running right now.
 - **Its terminal, in the browser.** The eye button shows an agent's terminal without being able to type. The
   keyboard button opens it to type in. On a phone there is a pad for the keys a phone keyboard lacks: arrows,
-  Esc, Tab, a tall Enter.
+  Esc, Tab, a tall Enter, and two keys that scroll like a mouse wheel.
 - **A mark when someone waits.** The browser tab's icon gets a gold dot when an agent waits for you, and a mark
   when the PC needs attention, so you can keep the page in a background tab.
 - **New terminals, and the old ones back.** Start a tmux terminal (or a whole new project with Claude Code in

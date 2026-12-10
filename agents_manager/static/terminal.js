@@ -17,7 +17,8 @@
   const JUST_MADE = params.get("new") === "1" ? Date.now() : 0;      // the main page has just created this session
   const KEYS = { esc: "\x1b", tab: "\t", "shift-tab": "\x1b[Z", enter: "\r", "ctrl-c": "\x03", "ctrl-o": "\x0f", "ctrl-b": "\x02",
     pgup: "\x1b[5~", pgdn: "\x1b[6~", "ctrl-end": "\x1b[1;5F" };
-  const REPEAT_AFTER_MS = 350, REPEAT_EVERY_MS = 70;          // a held arrow or Page key, as on a keyboard
+  const REPEAT_AFTER_MS = 350, REPEAT_EVERY_MS = 70;          // a held wheel key, arrow or Page key, as on a keyboard
+  const WHEEL_TAP = 3;                                        // notches of the mouse wheel for one press of a wheel key
   const ARROWS = { up: "A", down: "B", right: "C", left: "D" };
   const here = (name) => (VIEW ? "/watch" : "/terminal") + "?s=" + encodeURIComponent(name);
   const pad = (n) => String(n).padStart(2, "0");
@@ -79,12 +80,73 @@
     if (typeof t.input === "function") t.input(seq, true);
     else if (t._core && t._core.coreService) t._core.coreService.triggerDataEvent(seq, true);
   }
-  function sendKey(name) {
+  function sendKey(name, held) {
+    if (name === "wheel-up" || name === "wheel-down") return sendWheel(name === "wheel-up", held ? 1 : WHEEL_TAP);
     if (ARROWS[name]) {
       const t = term();
       const app = t && t.modes && t.modes.applicationCursorKeysMode;
       send((app ? "\x1bO" : "\x1b[") + ARROWS[name]);
     } else if (KEYS[name]) send(KEYS[name]);
+  }
+  /** The mouse wheel, as two keys: what the terminal sends when a wheel is turned over it on a PC, `notches` times.
+   *  A program that asked for the mouse (Claude Code's full screen) gets the wheel itself, in the middle of the
+   *  screen, and scrolls its own view. To any other program a wheel is the Up or Down arrow, because inside tmux
+   *  the terminal has no history of its own to scroll. */
+  function sendWheel(up, notches) {
+    const t = term();
+    if (!t) return;
+    const mouse = t.modes && t.modes.mouseTrackingMode;
+    if (mouse && mouse !== "none" && mouse !== "x10") {          // (x10: clicks only, no wheel)
+      send(("\x1b[<" + (up ? 64 : 65) + ";" + Math.max(1, t.cols >> 1) + ";" + Math.max(1, t.rows >> 1) + "M").repeat(notches));
+    } else for (let i = 0; i < notches; i++) sendKey(up ? "up" : "down");
+  }
+
+  // ---- a phone's own keyboard comes up when you tap in the terminal, and only then
+  // The terminal types through a hidden text field, and that field has the focus from the moment the terminal
+  // connects. On Android a tap anywhere on the page brings the keyboard up while a text field has the focus, so
+  // every key of the pad opened it. So the field says it wants no on-screen keyboard (inputmode none) until you tap
+  // in the terminal, and says so again once the keyboard has been put away. It keeps the focus all the while: a
+  // real keyboard goes on typing, and a keyboard that is up stays up while the pad is used. Only where there is a
+  // touch screen: a computer without one has no such keyboard, and its terminal is left exactly as it was.
+  const TOUCH = navigator.maxTouchPoints > 0 || matchMedia("(pointer: coarse)").matches;
+  let wantKeyboard = false;
+  function syncKeyboard() {
+    const t = term(), field = TOUCH && t && t.textarea;
+    if (!field) return;
+    const doc = field.ownerDocument;
+    if (!doc.lamTaps) {              // once for each terminal page (it is a new one after the frame loads again)
+      doc.lamTaps = true;
+      // A tap in the terminal (a swipe is not one: it scrolls) asks for the keyboard. This runs before the terminal's
+      // own handler, which gives the field the focus; taking the focus away first makes that a fresh focus inside
+      // the tap, which is what shows a phone's keyboard.
+      doc.addEventListener("mousedown", () => {
+        if (wantKeyboard) return;
+        wantKeyboard = true;
+        const now = term() && term().textarea;
+        if (!now) return;
+        now.removeAttribute("inputmode");
+        if (doc.activeElement === now) now.blur();
+      }, true);
+    }
+    if (wantKeyboard) field.removeAttribute("inputmode");
+    else if (field.getAttribute("inputmode") !== "none") field.setAttribute("inputmode", "none");
+  }
+  // The keyboard was put away: the page is as tall again as it was. (A keyboard takes more than KEYBOARD_PX of the
+  // height; the address bar coming and going takes less.)
+  const KEYBOARD_PX = 120;
+  let seenWidth = 0, tallest = 0, lowered = false;
+  function watchKeyboard() {
+    const vv = window.visualViewport;
+    const w = vv ? vv.width * vv.scale : innerWidth, h = vv ? vv.height * vv.scale : innerHeight;      // (scale: pinching in is not a keyboard)
+    if (Math.abs(w - seenWidth) > 8) { seenWidth = w; tallest = h; lowered = false; return; }        // the phone was turned: measure again
+    const wasUp = h > tallest + KEYBOARD_PX;         // it was up while the phone was turned, and has gone now
+    tallest = Math.max(tallest, h);
+    if (h < tallest - KEYBOARD_PX) lowered = true;
+    else if (wasUp || (lowered && h > tallest - KEYBOARD_PX / 2)) {
+      lowered = false;
+      wantKeyboard = false;
+      syncKeyboard();
+    }
   }
 
   // ---- text size, remembered per device (one setting for typing, one for viewing)
@@ -100,6 +162,7 @@
       } catch (e) { /* refits on the next resize */ }
     }
     paintTerm(t);
+    syncKeyboard();
     document.body.dataset.inputApi = typeof t.input === "function" ? "input" : t._core && t._core.coreService ? "core" : "none";
   }
   /** The terminal's background is the page's dark card (the terminal program's own grey would sit on it as a
@@ -136,7 +199,8 @@
   }
   if (!VIEW) setInterval(() => { if (!document.hidden) applyFont(); }, 1000);
 
-  // ---- on-screen keys. They must not take focus, or a phone would close its keyboard.
+  // ---- on-screen keys. They must not take focus, or a phone would close its keyboard while you type. (They do not
+  //      bring it up either: see syncKeyboard above.)
   const keys = $("tp-keys");
   let keysOn = store("lam-term-keys");
   keysOn = keysOn === null ? matchMedia("(pointer: coarse)").matches : keysOn === "1";
@@ -153,7 +217,7 @@
     more.hidden = !on;
     moreToggle.setAttribute("aria-expanded", String(on));
   }
-  // A held arrow or Page key repeats, as on a keyboard. It stops when the finger lifts or slides off the key,
+  // A held wheel key, arrow or Page key repeats, as on a keyboard (a wheel key: one notch at a time, so it glides). It stops when the finger lifts or slides off the key,
   // when the touch is taken over by the browser, and when the page goes to the background.
   let held = null;                 // { button, pointer, timer } while a repeating key is down
   function release() {
@@ -182,7 +246,7 @@
     b.classList.add("down");
     const mine = held = { button: b, pointer: e.pointerId, timer: 0 };
     mine.timer = setTimeout(() => {
-      if (held === mine) mine.timer = setInterval(() => sendKey(b.dataset.key), REPEAT_EVERY_MS);
+      if (held === mine) mine.timer = setInterval(() => sendKey(b.dataset.key, true), REPEAT_EVERY_MS);
     }, REPEAT_AFTER_MS);
   });
   for (const kind of ["pointerup", "pointercancel"]) addEventListener(kind, (e) => { if (held && e.pointerId === held.pointer) release(); });
@@ -213,9 +277,12 @@
   if (window.visualViewport) {
     visualViewport.addEventListener("resize", fitViewport);
     visualViewport.addEventListener("scroll", fitViewport);
+    if (!VIEW) visualViewport.addEventListener("resize", watchKeyboard);
   }
   addEventListener("resize", fitViewport);
+  if (!VIEW) addEventListener("resize", watchKeyboard);
   fitViewport();
+  if (!VIEW) watchKeyboard();
 
   // ---- view only: a copy of the screen (colours kept), read again every second
   const ANSI16 = ["#2e3436", "#e05252", "#6aaf2e", "#d0a51e", "#5c8fd6", "#a97bb5", "#30a8aa", "#d3d7cf",
