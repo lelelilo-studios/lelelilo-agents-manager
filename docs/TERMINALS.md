@@ -102,6 +102,12 @@ under the terminal. It always fits the width, and nothing in it scrolls:
 | Esc | Tab | Page Up | Up | Page Down | Enter |
 | Shift+Tab | ⋯ | Left | Down | Right | (the same Enter: one tall key) |
 
+| The pad | With the rare keys shown |
+|---|---|
+| <img src="img/typing-phone.webp" width="280" alt="The typing page on a phone: an agent asks which layout to use; under the terminal, the pad of keys"> | <img src="img/typing-phone-more.webp" width="280" alt="The same page after pressing the key with three dots: one more row with Ctrl+C, Ctrl+O, Ctrl+B and Ctrl+End"> |
+
+(The agent in the pictures is a stand-in that plays the part.)
+
 - The arrows sit where they sit on a keyboard, with Page Up and Page Down beside Up.
 - A held arrow or Page key repeats: after about a third of a second, then about 14 times a second. It stops
   when you lift the finger, slide off the key, or leave the page.

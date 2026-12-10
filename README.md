@@ -10,6 +10,15 @@ It is for people who leave agents working in tmux and want to stop walking from 
 one that has a question. It runs on your own machine, uses only Python's standard library, and loads nothing
 from the internet.
 
+## Watch it first
+
+[![Three moments of the film: the list of agents, answering one from the computer, and the keys on a phone](docs/tutorial-preview.webp)](docs/tutorial.mp4)
+
+[The film](docs/tutorial.mp4) is under three minutes, spoken in English, with subtitles you can switch on (also
+as [a text file](docs/tutorial.en.vtt)). It shows how to read the list, answer an agent from the computer and
+from a phone, start a new one, and see how the PC is doing. The projects in it are made up, and the agents in its
+terminals are stand-ins that play the part.
+
 ## What you get
 
 - **Every agent in one table.** The ones waiting for you first, in gold, then the ones working, then the idle
@@ -69,6 +78,12 @@ sudo systemctl disable --now ttyd     # the package also starts a terminal servi
 
 This works for agents **started inside tmux** (`tmux new -s name`, then `claude`), or started with the page's New
 terminal button. [docs/TERMINALS.md](docs/TERMINALS.md) has the details.
+
+| On the computer | On a phone |
+|---|---|
+| ![The typing page: a bar with one tab per terminal, and the terminal of an agent that asks whether to run a command](docs/img/terminal-desktop.webp) | <img src="docs/img/typing-phone.webp" width="240" alt="The typing page on a phone: the terminal, and under it a pad with Esc, Tab, the arrows and a tall Enter"> |
+
+The agent in these two pictures is a stand-in that plays the part; the page around it is the real one.
 
 ### On your phone
 

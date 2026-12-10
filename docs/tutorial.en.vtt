@@ -1,0 +1,115 @@
+WEBVTT
+
+00:00:00.533 --> 00:00:02.645
+This is Lelelilo Agents Manager:
+
+00:00:02.645 --> 00:00:06.869
+one page that shows every coding agent running on your computer.
+
+00:00:08.267 --> 00:00:12.080
+When you run several agents at once, like Claude Code or Codex,
+
+00:00:12.080 --> 00:00:16.378
+it is hard to know which one is busy, and which one is waiting for you.
+
+00:00:16.378 --> 00:00:18.315
+This page tells you at a glance.
+
+00:00:18.667 --> 00:00:25.067
+It runs on your own computer. Open your browser, and go to localhost:7780.
+
+00:00:25.800 --> 00:00:30.792
+Each row is one agent. You see its name, its state, and what it is doing right now.
+
+00:00:31.133 --> 00:00:34.269
+Working means the agent is busy. You can leave it alone.
+
+00:00:34.633 --> 00:00:37.428
+Idle means it has finished, and has nothing to do.
+
+00:00:37.800 --> 00:00:42.207
+And gold means it is waiting for you. This agent stopped to ask a question,
+
+00:00:42.207 --> 00:00:44.499
+and it will not go on until you answer.
+
+00:00:46.033 --> 00:00:48.733
+You do not have to keep looking at the page.
+
+00:00:48.733 --> 00:00:52.966
+The icon on the browser tab gets a gold dot when an agent is waiting.
+
+00:00:53.700 --> 00:00:57.872
+Every row has two buttons. The eye lets you look at the agent's terminal.
+
+00:00:57.872 --> 00:00:59.759
+The keyboard lets you type in it.
+
+00:01:01.833 --> 00:01:06.585
+This is the agent's own terminal, inside your browser. It wants to run a command,
+
+00:01:06.585 --> 00:01:07.700
+and asks you first.
+
+00:01:08.067 --> 00:01:10.691
+Yes is already selected. So press Enter.
+
+00:01:16.633 --> 00:01:21.454
+The agent goes on. The list shows it as working again, and the gold dot is gone.
+
+00:01:22.167 --> 00:01:26.791
+You can do the same from your phone. Allow your home network in the settings file,
+
+00:01:26.791 --> 00:01:28.652
+and open the page from the couch.
+
+00:01:30.700 --> 00:01:34.892
+Another agent is waiting now. It wants you to pick one of three options.
+
+00:01:34.892 --> 00:01:36.289
+Tap its keyboard button.
+
+00:01:38.367 --> 00:01:41.719
+A phone keyboard has no arrow keys, and no Escape key.
+
+00:01:41.719 --> 00:01:45.940
+So the page puts them at the bottom, placed like on a real keyboard.
+
+00:01:46.300 --> 00:01:48.924
+Tap the down arrow to move to the next option.
+
+00:01:49.267 --> 00:01:51.400
+Then tap the tall Enter key to confirm.
+
+00:01:51.833 --> 00:01:56.974
+The key with three dots opens the rare keys, like Ctrl+C, which stops an agent.
+
+00:01:57.700 --> 00:02:02.351
+Back on the computer. To start a new agent, press New terminal, and give it a name.
+
+00:02:03.533 --> 00:02:07.949
+Tick the box, and it also makes a project folder, and starts Claude Code in it.
+
+00:02:10.467 --> 00:02:13.496
+The new terminal opens, ready for your first request.
+
+00:02:14.967 --> 00:02:19.422
+The page also watches the computer itself. This card shows the processor,
+
+00:02:19.422 --> 00:02:22.412
+the memory, the graphics card, and the main disk.
+
+00:02:23.133 --> 00:02:26.680
+Click it for the details: temperatures, the busiest programs,
+
+00:02:26.680 --> 00:02:29.064
+and the folders that take the most space.
+
+00:02:31.600 --> 00:02:37.401
+Lelelilo Agents Manager is free and open source. It needs Linux, Python and tmux,
+
+00:02:37.401 --> 00:02:39.621
+and it installs in three steps.
+
+00:02:39.967 --> 00:02:42.612
+You will find it on GitHub. Thanks for watching.
