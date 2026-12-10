@@ -1,0 +1,39 @@
+# Lelelilo Agents Manager: read-only monitor for this PC and its coding agents.
+# install.sh copies this to ~/.config/systemd/user/ with @DIR@ filled in.
+
+[Unit]
+Description=Lelelilo Agents Manager (read-only dashboard)
+Documentation=file://@DIR@/README.md
+
+[Service]
+Type=notify
+WorkingDirectory=@DIR@
+ExecStart=/usr/bin/python3 -E -s -m agents_manager serve
+Environment=MALLOC_ARENA_MAX=2
+# The folder-sizing worker runs in a memory group of its own (a scope in background.slice), so the file
+# cache it loads while walking build folders is not counted against the monitor's ceilings below.
+Environment=LAM_SCAN_GROUP=own
+# The program pings systemd every 30 s; if its sampler ever hangs, systemd restarts it.
+WatchdogSec=90
+Restart=on-failure
+RestartSec=10
+# Exit code 75 = "I was using too much CPU and stopped myself". Do not restart into the same problem.
+RestartPreventExitStatus=75
+# Ceilings for the whole service group. The monitor itself needs about 55 MB; the rest is headroom for
+# its short-lived helpers (nvidia-smi, journalctl) and for the transcripts it reads.
+# MemoryHigh must sit well above normal use: a group that lives at this line is made to reclaim all day,
+# and Ubuntu's memory-pressure killer (systemd-oomd) ends the group that reclaims hardest. That killed the
+# monitor twice in December 2026, just when the PC was in trouble. Never swapped, so it stays responsive
+# when the PC is not.
+MemoryHigh=192M
+MemoryMax=256M
+MemorySwapMax=0
+# A monitor is the last thing to end when memory runs short: ask the killer to choose something else.
+ManagedOOMPreference=avoid
+NoNewPrivileges=yes
+UMask=0077
+# Deliberately absent: Nice= (a monitor must stay punctual under load) and CPUQuota= (it would change
+# how CPU is shared between your other apps). The program limits its own CPU instead.
+
+[Install]
+WantedBy=default.target

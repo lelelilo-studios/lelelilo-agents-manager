@@ -4,8 +4,8 @@ import sys
 import time
 import unittest
 
-from pchealth import gpu, httpd, klog, procfs, proctable, sysfs, tmux
-from pchealth.proctable import Proc
+from agents_manager import gpu, httpd, klog, procfs, proctable, sysfs, tmux
+from agents_manager.proctable import Proc
 
 
 class PidStat(unittest.TestCase):

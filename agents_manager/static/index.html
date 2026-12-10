@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" id="tc" content="#080b12">
+<title>Lelelilo Agents Manager</title>
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Agents">
+<script src="/moved.js"></script>
+<script src="/fresh.js"></script>
+<script src="/tab.js"></script>
+<script src="/look.js"></script>
+<link rel="stylesheet" href="/app.css">
+<script src="/app.js" defer></script>
+</head>
+<body class="loading">
+<svg class="fx-defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <!-- The fill under a trend line: the series colour fading to nothing (colours in app.css). -->
+  <linearGradient id="spark-fill" x1="0" y1="0" x2="0" y2="1"><stop class="spark-a" offset="0"/><stop class="spark-b" offset="1"/></linearGradient>
+  <!-- Line icons, drawn with the text colour (see .glyph in app.css). Used as <use href="#g-name">. -->
+  <symbol id="g-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+  <symbol id="g-bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 13v2M15 13v2M2 14h2M20 14h2M10.5 4h3"/></symbol>
+  <symbol id="g-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3M13 15h4"/></symbol>
+  <symbol id="g-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="g-keyboard" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></symbol>
+  <symbol id="g-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="g-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="g-disk" viewBox="0 0 24 24"><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1ZM2 12h20M6 16h.01M10 16h.01"/></symbol>
+  <symbol id="g-ghost" viewBox="0 0 24 24"><path d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8ZM9 10h.01M15 10h.01"/></symbol>
+  <symbol id="g-bars" viewBox="0 0 24 24"><path d="M6 20V11M12 20V4M18 20v-6M3 20h18"/></symbol>
+  <symbol id="g-temp" viewBox="0 0 24 24"><path d="M14 4v10.5a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></symbol>
+  <symbol id="g-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+  <symbol id="g-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="g-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="g-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></symbol>
+  <symbol id="g-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="g-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
+  <symbol id="g-memory" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7.5 11v2M12 11v2M16.5 11v2M6 17v3M10 17v3M14 17v3M18 17v3"/></symbol>
+  <symbol id="g-swap" viewBox="0 0 24 24"><path d="M8 4 4 8l4 4M4 8h16M16 12l4 4-4 4M20 16H4"/></symbol>
+  <symbol id="g-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="g-pencil" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13 7l4 4"/></symbol>
+  <symbol id="g-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="g-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></symbol>
+  <symbol id="g-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5h.01"/></symbol>
+  <symbol id="g-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M8 7h8M8 11h6"/></symbol>
+  <symbol id="g-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+  <symbol id="g-bookmark" viewBox="0 0 24 24"><path d="M7 3h10a1 1 0 0 1 1 1v17l-6-4.2L6 21V4a1 1 0 0 1 1-1Z"/></symbol>
+  <symbol id="g-restore" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 8v4l3 2"/></symbol>
+  <symbol id="g-refresh" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6l2.5 2.4M20.5 3.5v4.9h-4.9"/></symbol>
+  <symbol id="g-cloud" viewBox="0 0 24 24"><path d="M7 19h10.5a4.5 4.5 0 0 0 .4-8.98A6.5 6.5 0 0 0 5.4 9.6 4.75 4.75 0 0 0 7 19Z"/></symbol>
+  <symbol id="g-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="g-branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="6" r="2"/><path d="M6 7v10M18 8v1a4 4 0 0 1-4 4H9a3 3 0 0 0-3 3"/></symbol>
+  <symbol id="g-gpu" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="11" rx="2"/><circle cx="8" cy="11.5" r="2.5"/><circle cx="16" cy="11.5" r="2.5"/><path d="M6 17v3M10 17v3"/></symbol>
+  <symbol id="g-pillow" viewBox="0 0 64 64"><path d="M8 8C22 13 42 13 56 8 51 22 51 42 56 56 42 51 22 51 8 56 13 42 13 22 8 8Z"/></symbol>
+  <symbol id="g-monitor" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M9 20h6M12 16.5V20"/></symbol>
+  <symbol id="g-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8"/></symbol>
+  <symbol id="g-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="g-home" viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5M6 10v9.5h12V10M10 19.5v-5h4v5"/></symbol>
+</svg>
+<!-- The shell: a side menu that stays put, and one view at a time beside it (app.js switches them; the address
+     keeps the view as #agents, #cloud, #past, #pc or #updates). Under 980 px wide the menu gives way to a top
+     bar, a slim strip with the PC's four meters, and a bar at the bottom. -->
+<div class="shell" id="shell">
+  <aside class="side glass" id="side">
+    <a class="brand" href="#agents" id="brand">
+      <img class="brand-mark" src="/icon.svg" width="34" height="34" alt="">
+      <span class="brand-text"><b>Agents Manager</b><span>Lelelilo</span></span>
+    </a>
+    <nav class="menu" id="menu" aria-label="Views">
+      <a class="nav" href="#agents" data-view="agents"><svg class="glyph nav-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-bot"/></svg><svg class="nav-p" viewBox="0 0 64 64" aria-hidden="true"><use href="#g-pillow"/></svg><span class="nav-w">Agents</span><b class="n" id="n-agents"></b></a>
+      <a class="nav" href="#cloud" data-view="cloud" id="nav-cloud" hidden><svg class="glyph nav-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-cloud"/></svg><svg class="nav-p" viewBox="0 0 64 64" aria-hidden="true"><use href="#g-pillow"/></svg><span class="nav-w">Cloud</span><b class="n" id="n-cloud"></b></a>
+      <a class="nav" href="#past" data-view="past" id="nav-past" hidden><svg class="glyph nav-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-clock"/></svg><svg class="nav-p" viewBox="0 0 64 64" aria-hidden="true"><use href="#g-pillow"/></svg><span class="nav-w">Past terminals</span><b class="n" id="n-past"></b></a>
+      <a class="nav" href="#pc" data-view="pc"><svg class="glyph nav-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-monitor"/></svg><svg class="nav-p" viewBox="0 0 64 64" aria-hidden="true"><use href="#g-pillow"/></svg><span class="nav-w">This PC</span><i class="nav-dot" id="pc-dot" hidden></i></a>
+      <a class="nav" href="#updates" data-view="updates" id="nav-updates" hidden><svg class="glyph nav-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-refresh"/></svg><svg class="nav-p" viewBox="0 0 64 64" aria-hidden="true"><use href="#g-pillow"/></svg><span class="nav-w">Updates</span><b class="n" id="n-updates"></b></a>
+      <span class="menu-rule" aria-hidden="true"></span>
+      <button type="button" class="nav" id="settings-btn"><svg class="glyph nav-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-gear"/></svg><span class="nav-w">Settings</span></button>
+      <a class="nav" id="wiki-btn" href="/wiki/" hidden><svg class="glyph nav-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-book"/></svg><span class="nav-w">Wiki</span><svg class="glyph nav-go" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-right"/></svg></a>
+      <a class="nav" id="hq-btn" href="/hq/" hidden><svg class="glyph nav-i" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-home"/></svg><span class="nav-w">HQ</span><svg class="glyph nav-go" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-right"/></svg></a>
+    </nav>
+    <!-- This PC, always in sight: the verdict and four meters. It opens the This PC view. -->
+    <a class="side-pc" id="side-pc" href="#pc" data-view="pc">
+      <span class="row"><b class="grow">This PC</b><span class="state" id="pc-pill"><span class="mark"></span><span id="pc-word">…</span></span></span>
+      <span class="kv" id="pc-cpu-row"><span class="row"><span class="grow">CPU</span><b class="num" id="pc-cpu"></b></span><span class="meter"><i id="pc-cpu-fill"></i></span></span>
+      <span class="kv" id="pc-mem-row"><span class="row"><span class="grow">Memory</span><b class="num" id="pc-mem"></b></span><span class="meter"><i id="pc-mem-fill"></i></span></span>
+      <span class="kv" id="pc-gpu-row"><span class="row"><span class="grow">GPU</span><b class="num" id="pc-gpu"></b></span><span class="meter"><i id="pc-gpu-fill"></i></span></span>
+      <span class="kv" id="pc-disk-row"><span class="row"><span class="grow">Main disk</span><b class="num" id="pc-disk"></b></span><span class="meter"><i id="pc-disk-fill"></i></span></span>
+    </a>
+    <p class="side-foot"><span class="live off"><i class="live-dot"></i><span class="updated" aria-live="off"></span></span></p>
+  </aside>
+
+  <main class="content" id="main">
+    <header class="m-top">
+      <img class="brand-mark" src="/icon.svg" width="30" height="30" alt="">
+      <b class="grow m-name">Agents Manager</b>
+      <span class="live off" id="m-live"><i class="live-dot"></i><span class="updated sr"></span></span>
+      <a class="ib" id="m-wiki" href="/wiki/" aria-label="Wiki of saved links" title="Wiki of saved links" hidden><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-book"/></svg></a>
+      <a class="ib" id="m-hq" href="/hq/" aria-label="Lelelilo HQ" title="Lelelilo HQ" hidden><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-home"/></svg></a>
+      <button type="button" class="ib" id="m-settings" aria-label="Settings" title="Settings"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-gear"/></svg></button>
+    </header>
+    <a class="m-pc glass" id="m-pc" href="#pc" data-view="pc" aria-label="This PC">
+      <span class="kv" id="m-cpu-row"><span class="row"><span class="grow">CPU</span><b class="num" id="m-cpu"></b></span><span class="meter"><i id="m-cpu-fill"></i></span></span>
+      <span class="kv" id="m-mem-row"><span class="row"><span class="grow">Mem</span><b class="num" id="m-mem"></b></span><span class="meter"><i id="m-mem-fill"></i></span></span>
+      <span class="kv" id="m-gpu-row"><span class="row"><span class="grow">GPU</span><b class="num" id="m-gpu"></b></span><span class="meter"><i id="m-gpu-fill"></i></span></span>
+      <span class="kv" id="m-disk-row"><span class="row"><span class="grow">Disk</span><b class="num" id="m-disk"></b></span><span class="meter"><i id="m-disk-fill"></i></span></span>
+    </a>
+
+    <!-- What needs attention, above whichever view is open: one line per problem, which opens to say why and
+         what to do. "Show" goes to the view that has it and outlines it. -->
+    <section id="banner" class="banner" aria-label="Needs attention" hidden>
+      <h2 id="headline" class="sr">Loading…</h2>
+      <ul id="alerts" class="alerts" data-enter></ul>
+    </section>
+
+    <section class="view" id="view-agents" data-view="agents" aria-labelledby="h-agents">
+      <div class="content-h">
+        <div class="grow"><h1 id="h-agents">Agents</h1><p class="muted" id="agents-line">Loading…</p></div>
+        <button type="button" class="btn primary" id="term-new" hidden><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-plus"/></svg>New terminal</button>
+      </div>
+      <p id="terms-note" class="note" hidden></p>
+      <!-- One table for every agent and every terminal: an agent in a tmux session, an agent outside tmux, and a
+           tmux session with no agent in it each get a row. A press on a row opens its summary. -->
+      <section class="table glass" id="agents-card" aria-label="Agents and terminals">
+        <div class="tr th" aria-hidden="true"><div>Agent</div><div>State</div><div class="c-doing">Doing</div><div class="c-model">Model</div><div class="c-ctx">Context</div><div></div></div>
+        <div id="agents-body" class="tbody" data-enter></div>
+        <div id="agents-empty" class="empty-state" hidden>
+          <p>No agents and no terminals are running. An agent started inside tmux can be opened from here, on this PC or your phone:</p>
+        </div>
+      </section>
+      <details id="ended-box" class="fold" hidden>
+        <summary id="ended-summary"></summary>
+        <ul id="ended" class="plain"></ul>
+      </details>
+      <a class="fold-link" id="past-link" href="#past" data-view="past" hidden><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-clock"/></svg><span id="past-link-word" class="grow">Past terminals</span><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-right"/></svg></a>
+    </section>
+
+    <section class="view" id="view-cloud" data-view="cloud" aria-labelledby="h-cloud" hidden>
+      <div class="content-h"><div class="grow"><h1 id="h-cloud">Cloud</h1><p class="muted" id="cloud-line"></p></div></div>
+      <section class="card glass" id="cloud-run" hidden>
+        <div class="card-h"><h2 class="grow">Running</h2></div>
+        <div id="cloud-run-list" class="clouds" data-enter></div>
+      </section>
+      <section class="card glass" id="cloud-done" hidden>
+        <div class="card-h"><h2 class="grow">Finished</h2><span class="muted" id="cloud-done-note"></span></div>
+        <div id="cloud-done-list" class="clouds"></div>
+      </section>
+      <p id="cloud-empty" class="empty-state" hidden>No cloud sessions. Claude Code sessions started in the cloud from this PC are listed here, with what each last did.</p>
+    </section>
+
+    <!-- Terminals that are not running and can come back one at a time: those lost at a restart and those you
+         closed; then the list the monitor keeps of what is open, and the switch for bringing it back at login.
+         All of it is done by the terminal service (terminal/attach.sh); this page only asks. -->
+    <section class="view" id="view-past" data-view="past" aria-labelledby="h-past" hidden>
+      <div class="content-h"><div class="grow"><h1 id="h-past">Past terminals</h1><p class="muted" id="past-line"></p></div></div>
+      <p id="past-said" class="keep-said" role="status" hidden></p>
+      <section class="card glass" id="past-lost" hidden>
+        <div class="card-h"><h2 class="grow">Lost at a restart</h2>
+          <button type="button" class="btn small tone" id="past-all" title="Start them all again, each with its conversation"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-restore"/></svg><span id="past-all-word">Restore all</span></button></div>
+        <div id="past-lost-list" class="past-list" data-enter></div>
+      </section>
+      <section class="card glass" id="past-closed" hidden>
+        <div class="card-h"><h2 class="grow">Closed</h2></div>
+        <div id="past-closed-list" class="past-list" data-enter></div>
+      </section>
+      <p id="past-empty" class="empty-state" hidden>No past terminals. A terminal you close, or one lost when the PC restarts, waits here with its conversation.</p>
+      <section class="card glass keep" id="keep" hidden>
+        <div class="card-h"><h2 class="grow">Saved terminals</h2></div>
+        <p id="keep-note" class="keep-note"></p>
+        <div class="keep-actions">
+          <button type="button" class="btn small" id="keep-save"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-bookmark"/></svg><span id="keep-save-word">Save current terminals</span></button>
+          <button type="button" class="btn small tone" id="keep-restore"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-restore"/></svg>Restore saved terminals</button>
+        </div>
+        <label id="keep-login-row" class="keep-login" hidden><input type="checkbox" id="keep-login"><span>Bring them back when I log in to the PC</span></label>
+        <p id="keep-said" class="keep-said" role="status" hidden></p>
+      </section>
+      <p class="past-note" id="past-note">Removing one only takes it off this list. Its conversation stays in Claude Code’s history.</p>
+    </section>
+
+    <section class="view" id="view-pc" data-view="pc" aria-labelledby="h-pc" hidden>
+      <div class="content-h">
+        <div class="grow"><h1 id="h-pc">This PC</h1><p class="muted" id="pc-line"></p></div>
+        <div class="ranges" role="group" aria-label="Trend range">
+          <button type="button" data-range="1h" aria-pressed="true">1 hour</button>
+          <button type="button" data-range="24h" aria-pressed="false">24 hours</button>
+          <button type="button" data-range="7d" aria-pressed="false">7 days</button>
+        </div>
+      </div>
+      <a class="fold-link" id="pc-update" href="#updates" data-view="updates" hidden><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-refresh"/></svg><span id="pc-update-word" class="grow">Updates</span><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-right"/></svg></a>
+      <section id="tiles" class="tiles" aria-label="Headline numbers"></section>
+      <section class="card glass" id="disks-card">
+        <div class="card-h"><h2 class="grow">Disks</h2><span class="muted" id="disks-note"></span></div>
+        <div id="disks" class="rows"></div>
+      </section>
+      <div class="grid" id="more">
+        <section class="card glass" id="top-card">
+          <div class="card-h"><h2 class="grow">Busiest programs</h2><span class="muted">grouped by name</span></div>
+          <div class="split">
+            <div><h3>Using the processor</h3><div id="top-cpu" class="bars"></div></div>
+            <div><h3>Using memory</h3><div id="top-mem" class="bars"></div></div>
+          </div>
+        </section>
+        <section class="card glass" id="temps-card">
+          <div class="card-h"><h2 class="grow">Temperatures and fans</h2></div>
+          <div id="temps" class="bars"></div>
+          <div id="fans" class="chips"></div>
+        </section>
+        <section class="card glass" id="folders-card">
+          <div class="card-h"><h2 class="grow">Biggest folders</h2><span class="muted" id="folders-note"></span></div>
+          <div id="folders" class="bars"></div>
+          <h3 id="scratch-head" hidden>Temp files held in memory</h3>
+          <div id="scratch" class="bars"></div>
+          <h3 id="crash-head" hidden>Crashes</h3>
+          <ul id="crash" class="plain"></ul>
+        </section>
+        <section class="card glass" id="leftovers-card">
+          <div class="card-h"><h2 class="grow">Left behind by agents</h2><span class="muted" id="leftovers-note"></span></div>
+          <div id="leftovers" class="rows" data-enter></div>
+          <p id="leftovers-empty" class="empty">Nothing left behind.</p>
+        </section>
+        <section class="card glass" id="events-card">
+          <div class="card-h"><h2 class="grow">What happened</h2><span class="muted">last 48 hours</span></div>
+          <ul id="events" class="events" data-enter></ul>
+          <p id="events-empty" class="empty">Nothing to report.</p>
+        </section>
+      </div>
+    </section>
+
+    <!-- The full update of the PC (updater/update-pc.sh). The button asks the terminal service to start it; what it is
+         doing comes with every snapshot, and the log is read only while the Log fold is open. -->
+    <section class="view" id="view-updates" data-view="updates" aria-labelledby="h-updates" hidden>
+      <div class="content-h"><div class="grow"><h1 id="h-updates">Updates</h1><p class="muted" id="update-note"></p></div></div>
+      <section class="card glass" id="update-card" hidden>
+        <div class="upd-main">
+          <div class="upd-status">
+            <div class="upd-line" id="update-line" aria-live="polite"></div>
+            <div class="meter upd-meter" id="update-meter" hidden><i id="update-fill"></i></div>
+          </div>
+          <button type="button" class="btn primary" id="update-go" hidden><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-refresh"/></svg><span id="update-go-word">Update PC</span></button>
+        </div>
+        <ul id="update-list" class="upd-list" hidden></ul>
+        <div id="update-setup" class="upd-setup" hidden><p id="update-setup-text"></p></div>
+        <details id="update-log-box" class="upd-log" hidden>
+          <summary>Log</summary>
+          <pre id="update-log" class="upd-screen" tabindex="0" aria-label="What the update printed"></pre>
+        </details>
+      </section>
+      <p id="update-empty" class="empty-state" hidden>The updater is not set up on this PC.</p>
+    </section>
+
+    <footer id="footer" class="foot"><span id="foot-short" class="foot-short"></span><span id="foot-long" class="foot-long"></span></footer>
+  </main>
+</div>
+<!-- Phones and narrow windows: the views within reach of a thumb. -->
+<nav id="tabbar" class="tabbar glass float" aria-label="Views">
+  <a href="#agents" data-view="agents"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-bot"/></svg><span>Agents</span><b id="tab-badge" class="badge" hidden></b></a>
+  <a href="#cloud" data-view="cloud" id="tab-cloud" hidden><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-cloud"/></svg><span>Cloud</span></a>
+  <a href="#pc" data-view="pc"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-monitor"/></svg><span>PC</span><i class="nav-dot" id="tab-pc-dot" hidden></i></a>
+  <button type="button" id="tab-new" hidden><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-plus"/></svg><span>New</span></button>
+</nav>
+<!-- Settings: what this device shows. Kept on the device only. -->
+<dialog id="settings" class="sheet" aria-labelledby="settings-title">
+  <form method="dialog" class="settings-body">
+    <h2 id="settings-title">Settings</h2>
+    <fieldset class="looks">
+      <legend>Look</legend>
+      <label class="look"><input type="radio" name="look" value="glass"><span class="look-name">Glass</span><span class="look-note">Frosted panels over soft light. Costs more to draw, most of all in a browser that is not using the graphics card.</span></label>
+      <label class="look"><input type="radio" name="look" value="simple"><span class="look-name">Simple</span><span class="look-note">The same page, flat and still. The least work for the processor and the graphics card.</span></label>
+    </fieldset>
+    <p class="muted">Remembered on this device only.</p>
+    <p class="muted" id="settings-about"></p>
+    <div class="sheet-actions"><button type="submit" class="btn" id="settings-done">Done</button></div>
+  </form>
+</dialog>
+<!-- Starting, renaming and closing a terminal. The terminal service does the work (see terminal/attach.sh);
+     this page only asks it to, and the Agents Manager's own server still only reads. -->
+<dialog id="sheet" class="sheet" aria-labelledby="sheet-title">
+  <form id="sheet-form" novalidate>
+    <h2 id="sheet-title"></h2>
+    <p id="sheet-text" class="sheet-text"></p>
+    <div id="sheet-info" class="sheet-info" hidden></div>
+    <div id="sheet-choices" class="sheet-choices" hidden>
+      <a class="btn" id="sheet-pick-view"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-eye"/></svg>View only</a>
+      <a class="btn primary" id="sheet-pick-open"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-keyboard"/></svg>Type</a>
+      <button type="button" class="btn" id="sheet-pick-rename"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-pencil"/></svg>Rename</button>
+      <button type="button" class="btn danger soft" id="sheet-pick-close"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-x"/></svg>Close</button>
+    </div>
+    <!-- the last exchange, read afterwards: below the buttons, so they stay where they first appeared -->
+    <div id="sheet-talk" hidden></div>
+    <label id="sheet-field" class="sheet-field" hidden>
+      <span id="sheet-label">Name</span>
+      <input id="sheet-name" name="name" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="64" required>
+      <span class="sheet-hint">Letters, digits, dashes and underscores. No spaces or dots.</span>
+    </label>
+    <label id="sheet-project-row" class="keep-login sheet-project" hidden><input type="checkbox" id="sheet-project"><span>Also make the folder <code id="sheet-project-path">~/Projects/…</code> and start Claude in it</span></label>
+    <p id="sheet-error" class="sheet-error" role="alert" hidden></p>
+    <div class="sheet-actions">
+      <button type="button" class="btn" id="sheet-cancel">Cancel</button>
+      <button type="submit" class="btn primary" id="sheet-go"></button>
+    </div>
+  </form>
+</dialog>
+<div id="tip" class="tip" hidden></div>
+<p id="said" class="sr" role="status"></p>
+<noscript><p class="empty">Lelelilo Agents Manager needs JavaScript to show live data.</p></noscript>
+</body>
+</html>

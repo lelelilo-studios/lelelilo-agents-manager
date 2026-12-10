@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#080b12">
+<title>Wiki · Lelelilo Agents Manager</title>
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Agents">
+<script src="/moved.js"></script>
+<script src="/fresh.js"></script>
+<script src="/tab.js"></script>
+<script src="/look.js"></script>
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/wiki.css">
+<script src="/wiki.js" defer></script>
+</head>
+<!-- The wiki of saved links: the Obsidian vault the settings name, read through /api/wiki/ (agents_manager/wiki.py).
+     wiki.js draws everything below from the address (#home, #browse?...&n=<note>), so Back, reload and
+     bookmarks keep their place. Adding links goes through the terminal service, like every action here. -->
+<body class="wk wk-loading">
+<svg class="fx-defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <!-- Line icons, drawn with the text colour (.glyph in app.css). Used as <use href="#g-name">. -->
+  <symbol id="g-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="g-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M8 7h8M8 11h6"/></symbol>
+  <symbol id="g-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="g-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="g-home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M5 9.5V20h5v-6h4v6h5V9.5"/></symbol>
+  <symbol id="g-post" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+  <symbol id="g-tool" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5l-8.9 8.9a2.1 2.1 0 0 1-3-3l8.9-8.9a4 4 0 0 0-2-2zM16 3.5l1.5 3 3 1.5"/></symbol>
+  <symbol id="g-topic" viewBox="0 0 24 24"><path d="M9 3 7 21M17 3l-2 18M4 8.5h17M3 15.5h17"/></symbol>
+  <symbol id="g-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="g-page" viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8zM14 3v5h5M8.5 13h7M8.5 17h5"/></symbol>
+  <symbol id="g-all" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="g-filter" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+  <symbol id="g-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="g-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="g-star" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></symbol>
+  <symbol id="g-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></symbol>
+  <symbol id="g-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="g-bookmark" viewBox="0 0 24 24"><path d="M6 3.5h12V21l-6-4-6 4z"/></symbol>
+  <symbol id="g-warn" viewBox="0 0 24 24"><path d="M12 3.5 2.5 20h19zM12 10v4.5M12 17.5h.01"/></symbol>
+  <symbol id="g-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+  <symbol id="g-refresh" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6l2.5 2.4M20.5 3.5v4.9h-4.9"/></symbol>
+  <symbol id="g-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></symbol>
+  <symbol id="g-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="g-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3.6-3.6a4 4 0 0 0-5.7-5.7L12 6.3M14 10a4 4 0 0 0-5.7 0l-3.6 3.6a4 4 0 0 0 5.7 5.7l1.6-1.6"/></symbol>
+  <symbol id="g-inbox" viewBox="0 0 24 24"><path d="M3 13h5l1.5 3h5L16 13h5M5.5 5h13L21 13v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/></symbol>
+</svg>
+
+<header class="wk-top glass float" id="top">
+  <a class="top-btn wk-back-home" href="/" title="Back to Agents Manager" aria-label="Back to Agents Manager"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-back"/></svg></a>
+  <a class="wk-brand" href="#home" title="Wiki home"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-book"/></svg><span>Wiki</span></a>
+  <form class="wk-search" id="search-form" role="search">
+    <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-search"/></svg>
+    <label class="sr" for="q">Search the wiki</label>
+    <input id="q" type="search" placeholder="Search posts, tools, topics, people…" autocomplete="off" spellcheck="false" enterkeyhint="search" maxlength="80">
+    <kbd class="wk-kbd" aria-hidden="true">/</kbd>
+  </form>
+  <button type="button" class="wk-run-pill" id="run-pill" hidden></button>
+  <button type="button" class="btn primary wk-add-btn" id="add-btn" title="Add links to the wiki"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-plus"/></svg><span>Add links</span></button>
+</header>
+
+<div class="wk-shell" id="shell">
+  <!-- Wide screens: the sections and the filters of the list on screen. Phones get the same filters in a sheet. -->
+  <aside class="wk-rail" id="rail" aria-label="Sections and filters">
+    <nav class="wk-sections" id="sections" aria-label="Sections"></nav>
+    <div class="wk-facets" id="facets-rail"></div>
+  </aside>
+
+  <main class="wk-main" id="main">
+    <div class="wk-banner" id="banner" hidden></div>
+    <section class="wk-home" id="home" aria-label="Wiki home" hidden></section>
+    <section class="wk-browse" id="browse" aria-labelledby="list-title" hidden>
+      <div class="wk-types" id="types" role="tablist" aria-label="What to list"></div>
+      <div class="wk-list-head">
+        <h1 id="list-title" class="wk-list-title"></h1>
+        <div class="wk-list-tools">
+          <button type="button" class="btn small wk-filter-btn" id="filter-btn"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-filter"/></svg><span id="filter-btn-label">Filters</span></button>
+          <label class="wk-sort"><span class="sr">Sort by</span><select id="sort"></select></label>
+        </div>
+      </div>
+      <div class="wk-chips" id="chips"></div>
+      <ol class="wk-results" id="results"></ol>
+      <button type="button" class="btn wk-more" id="more" hidden>Show more</button>
+      <div class="wk-empty" id="empty" hidden></div>
+      <section class="wk-fulltext" id="fulltext" hidden aria-labelledby="fulltext-title">
+        <h2 id="fulltext-title">Found inside notes</h2>
+        <ol class="wk-results compact" id="fulltext-list"></ol>
+      </section>
+    </section>
+  </main>
+
+  <article class="wk-note" id="note" hidden aria-live="polite"></article>
+</div>
+
+<!-- Phones: the ways around, along the bottom edge. -->
+<nav class="wk-dock glass float" id="dock" aria-label="Wiki">
+  <a href="#home" data-dock="home"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-home"/></svg><span>Home</span></a>
+  <a href="#browse?t=post" data-dock="post"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-post"/></svg><span>Posts</span></a>
+  <a href="#browse?t=tool" data-dock="tool"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-tool"/></svg><span>Tools</span></a>
+  <a href="#browse?t=topic" data-dock="topic"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-topic"/></svg><span>Topics</span></a>
+  <button type="button" id="dock-add"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-plus"/></svg><span>Add</span></button>
+</nav>
+
+<!-- Filters on a phone: the same groups as the side rail, in a sheet. -->
+<dialog class="sheet wk-filter-sheet" id="filter-sheet" aria-labelledby="filter-sheet-title">
+  <div class="wk-sheet-head"><h2 id="filter-sheet-title">Filters</h2>
+    <button type="button" class="top-btn" id="filter-close" aria-label="Close"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-x"/></svg></button></div>
+  <div class="wk-facets" id="facets-sheet"></div>
+  <div class="sheet-actions"><button type="button" class="btn" id="filter-clear">Clear all</button><button type="button" class="btn primary" id="filter-done">Show results</button></div>
+</dialog>
+
+<!-- Adding links. The terminal service writes them into the vault's inbox and starts the ingest
+     (terminal/attach.sh --wiki-add); this page only sends them. -->
+<dialog class="sheet wk-add-sheet" id="add-sheet" aria-labelledby="add-title">
+  <form id="add-form" method="dialog">
+    <div class="wk-sheet-head"><h2 id="add-title">Add links</h2>
+      <button type="button" class="top-btn" id="add-close" aria-label="Close"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-x"/></svg></button></div>
+    <p class="sheet-text">Paste links from X, Instagram, YouTube, GitHub or any website, one per line. Words after a link are kept as your note on it. Claude reads them, checks they are safe and writes them into the wiki.</p>
+    <label class="sheet-field"><span class="sr">Links</span>
+      <textarea id="add-text" rows="6" placeholder="https://x.com/…/status/…  a note about it&#10;https://github.com/owner/repo" spellcheck="false" autocomplete="off"></textarea></label>
+    <ul class="wk-add-check" id="add-check"></ul>
+    <p class="sheet-error" id="add-error" hidden></p>
+    <p class="keep-said" id="add-said" hidden></p>
+    <div class="sheet-actions"><button type="button" class="btn" id="add-cancel">Cancel</button><button type="submit" class="btn primary" id="add-go" disabled>Add</button></div>
+  </form>
+</dialog>
+
+<!-- What the ingest is doing: its state, the links waiting, Claude's report and the log. -->
+<dialog class="sheet wk-run-sheet" id="run-sheet" aria-labelledby="run-title">
+  <div class="wk-sheet-head"><h2 id="run-title">Processing links</h2>
+    <button type="button" class="top-btn" id="run-close" aria-label="Close"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-x"/></svg></button></div>
+  <div id="run-body" class="wk-run-body"></div>
+  <details class="wk-log" id="run-log-fold"><summary>Log</summary><pre id="run-log" class="wk-log-text"></pre></details>
+  <p class="sheet-error" id="run-error" hidden></p>
+  <div class="sheet-actions"><button type="button" class="btn" id="run-now" hidden>Process now</button><button type="button" class="btn primary" id="run-done">Close</button></div>
+</dialog>
+</body>
+</html>

@@ -1,5 +1,5 @@
-# PC-health settings. Copy to ~/.config/pc-health/config.toml and change what you need,
-# then run:  systemctl --user restart pc-health
+# Lelelilo Agents Manager settings. Copy to ~/.config/lelelilo-agents-manager/config.toml and change what you need,
+# then run:  systemctl --user restart lelelilo-agents-manager
 # Everything here is optional; the values shown are the defaults.
 
 port = 7780
@@ -8,9 +8,13 @@ port = 7780
 # "local" = this PC only
 listen = "lan"
 
+# Other names your devices reach this PC by, for example from your own home DNS server. The page refuses names it
+# does not know (that stops other web sites from reading it through your browser), so list yours here.
+# Example:  host_names = ["my-pc.lan"]
+host_names = []
+
 # A code other devices must type once before they may use terminals. This PC never needs it.
 # Empty = no code: any device allowed by the settings below gets straight in.
-# Letters and digits only: the code is compared as the browser sends it, undecoded, so & % + # or a space never match.
 access_code = ""
 
 # What the code protects on other devices:
@@ -38,6 +42,18 @@ watch_extra = []
 
 # Program names that should never be listed under "Left behind by agents".
 ignore_leftovers = []
+
+# Lelelilo HQ: an office of pillow characters drawn from the agents on this PC, served at /hq/ once its page is
+# installed in hq_web (in the HQ project: cargo xtask install). /api/hq is what it reads. Agents in the company's
+# folder (hq_root) work in its departments (its sub-folders). Empty = no HQ link. See docs/HQ.md.
+# Example:  hq_root = "~/Projects/my-company"     hq_web = "~/.local/share/lelelilo-hq/web"
+hq_root = ""
+hq_web = ""
+
+# The wiki of saved links: an Obsidian vault (a folder with wiki/, raw/, index.md and log.md), shown at /wiki/
+# ("Wiki" in the menu). Links added there are processed by wiki/ingest.sh. Empty = no wiki. See docs/WIKI.md.
+# Example:  wiki_vault = "~/Projects/my-notes/vault"
+wiki_vault = ""
 
 # [warning, critical]. A 0 switches that level off.
 [thresholds]

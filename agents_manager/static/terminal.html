@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0e15">
+<title>Terminal · Lelelilo Agents Manager</title>
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Agents">
+<script src="/moved.js"></script>
+<script src="/fresh.js"></script>
+<script src="/tab.js"></script>
+<script src="/look.js"></script>
+<link rel="stylesheet" href="/app.css">
+<script src="/nav.js" defer></script>
+<script src="/terminal.js" defer></script>
+</head>
+<!-- One page, two addresses. /terminal opens a tmux session you can type in; /watch shows a copy of
+     its screen and can never send anything. terminal.js reads the address and shows the right parts. -->
+<body class="tp">
+<!-- One glass bar: the way back, every terminal as a tab (the one on screen is the raised one and says its state; a tab
+     switches terminal, in the same mode), the two ways of opening it, text size. On a phone the tabs take a row of
+     their own under the rest. -->
+<header class="tp-bar">
+  <a class="btn tp-back" href="/" aria-label="Back to Agents Manager" title="Back to Agents Manager"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><img class="brand-mark" src="/icon.svg" width="26" height="26" alt=""><span class="tp-wide">Agents Manager</span></a>
+  <nav class="tp-tabs" aria-label="Terminals"><div id="tp-tabs" class="tabs-list"></div></nav>
+  <nav class="tp-modes" aria-label="How this session is opened">
+    <a id="tp-mode-view" class="tp-mode" title="View only: watch without typing"><svg class="tp-mode-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span class="sr">View only</span></a>
+    <a id="tp-mode-type" class="tp-mode" title="Type: open the session itself"><svg class="tp-mode-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span class="sr">Type</span></a>
+  </nav>
+  <button type="button" class="btn" id="tp-smaller" aria-label="Smaller text">A&minus;</button>
+  <button type="button" class="btn" id="tp-bigger" aria-label="Larger text">A+</button>
+  <button type="button" class="btn sym" id="tp-keys-toggle" aria-pressed="false" aria-label="Keys" title="Show or hide the keys a phone's keyboard lacks" hidden><svg class="tp-mode-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="7" height="6" rx="1.5"/><rect x="13.5" y="5" width="7" height="6" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="6" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="6" rx="1.5"/></svg></button>
+</header>
+<p id="tp-viewnote" class="tp-viewnote" hidden><svg class="tp-mode-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>View only. You are watching a copy of this screen; nothing you press is sent to it.</span></p>
+<div id="tp-msg" class="tp-msg" hidden></div>
+<form id="tp-code" class="tp-code" method="get" action="/login" hidden>
+  <label for="tp-code-input">Access code</label>
+  <input id="tp-code-input" name="code" type="password" autocomplete="current-password">
+  <button class="btn">Unlock</button>
+</form>
+<iframe id="tp-frame" class="tp-frame" title="Terminal" hidden></iframe>
+<div id="tp-view" class="tp-view" tabindex="0" hidden>
+  <div id="tp-log" class="tp-log" hidden>
+    <button type="button" id="tp-earlier" class="tp-earlier">Earlier in this conversation</button>
+    <p id="tp-log-note" class="tp-log-note" hidden></p>
+    <div id="tp-turns" class="tp-turns"></div>
+  </div>
+  <div class="tp-live"><span id="tp-live-label">Live screen</span></div>
+  <pre id="tp-screen" class="screen" aria-label="Terminal screen, view only"></pre>
+</div>
+<!-- The keys a phone's keyboard lacks, as a pad that always fits the width: arrows where they are on a keyboard, Page Up
+     and Page Down beside Up, one tall Enter. The "more" key shows one more row for the rare keys; that row goes away
+     after one press, so Ctrl+C is never hit by accident. Held down, an arrow or a Page key repeats. -->
+<div id="tp-keys" class="tp-keys" role="toolbar" aria-label="Keys that phone keyboards lack" hidden>
+  <div id="tp-more" class="tp-more" hidden>
+    <button type="button" data-key="ctrl-c" aria-label="Control C: stop what is running">Ctrl+C<small>stop</small></button>
+    <button type="button" data-key="ctrl-o" aria-label="Control O: show more of the output">Ctrl+O<small>expand</small></button>
+    <button type="button" data-key="ctrl-b" aria-label="Control B: the tmux prefix">Ctrl+B<small>tmux</small></button>
+    <button type="button" data-key="ctrl-end" aria-label="Control End: jump to the latest output">Ctrl+End<small>latest</small></button>
+  </div>
+  <div class="tp-pad">
+    <button type="button" data-key="esc" aria-label="Escape">Esc</button>
+    <button type="button" data-key="tab">Tab</button>
+    <button type="button" class="arrow" data-key="pgup" data-repeat aria-label="Page up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l6-6 6 6M6 18.5l6-6 6 6"/></svg></button>
+    <button type="button" class="arrow" data-key="up" data-repeat aria-label="Up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
+    <button type="button" class="arrow" data-key="pgdn" data-repeat aria-label="Page down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.5l6 6 6-6M6 11.5l6 6 6-6"/></svg></button>
+    <button type="button" class="enter" data-key="enter" aria-label="Enter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v7a3 3 0 0 1-3 3H6M10 10.5 5.5 15l4.5 4.5"/></svg></button>
+    <button type="button" data-key="shift-tab" aria-label="Shift Tab"><svg class="shift" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5 5 12h4v6.5h6V12h4Z"/></svg>Tab</button>
+    <button type="button" id="tp-more-toggle" aria-expanded="false" aria-controls="tp-more" aria-label="More keys: Control C, Control O, Control B, latest"><svg class="dots" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h.01M12 12h.01M18 12h.01"/></svg></button>
+    <button type="button" class="arrow" data-key="left" data-repeat aria-label="Left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11.5 5.5 5 12l6.5 6.5"/></svg></button>
+    <button type="button" class="arrow" data-key="down" data-repeat aria-label="Down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5.5 12.5 12 19l6.5-6.5"/></svg></button>
+    <button type="button" class="arrow" data-key="right" data-repeat aria-label="Right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12.5 5.5 19 12l-6.5 6.5"/></svg></button>
+  </div>
+</div>
+<noscript><p class="tp-msg">The terminal needs JavaScript.</p></noscript>
+</body>
+</html>

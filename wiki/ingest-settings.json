@@ -1,0 +1,34 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 -I tools/wiki.py *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git status)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(ls)",
+      "Bash(ls *)",
+      "Read",
+      "Glob",
+      "Grep",
+      "Agent",
+      "Skill",
+      "TodoWrite",
+      "Edit(./VAULT/wiki/**)",
+      "Edit(./VAULT/index.md)",
+      "Edit(~/.local/state/lelelilo-agents-manager/wiki/scratch/**)"
+    ],
+    "deny": [
+      "WebFetch",
+      "WebSearch",
+      "Bash(git push *)",
+      "Bash(curl *)",
+      "Bash(wget *)",
+      "Edit(./tools/**)",
+      "Edit(./.claude/**)",
+      "Edit(./VAULT/raw/**)"
+    ]
+  }
+}

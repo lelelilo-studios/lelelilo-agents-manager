@@ -1,0 +1,408 @@
+/* The wiki of saved links (wiki.html). Built on app.css: its colours, buttons, sheets and the two looks
+   (Glass and Simple) carry over, dark only. Three widths:
+   - wide (1100 px and up): sections and filters on the left, the list, and the note being read beside it;
+   - medium: sections and filters on the left, the list or the note;
+   - phones: one column, a bar of sections along the bottom, filters in a sheet.
+   Nothing here moves by itself. */
+
+body.wk { --wk-head: 56px; min-height: 100vh; }
+body.wk-loading .wk-main { opacity: 0.4; }
+
+/* ---- the header: back to the Agents Manager, the wiki's name, search, add ---- */
+.wk-top {
+  position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 10px; min-height: var(--wk-head);
+  padding: 8px max(var(--gutter), calc((100% - 1600px) / 2 + var(--gutter)));
+  border-width: 0 0 1px; border-radius: 0; overflow: clip;      /* (the lit rim is drawn a pixel outside a panel: not past the window's edge) */
+}
+.wk-brand {
+  display: inline-flex; align-items: center; gap: 8px; flex: none; padding: 4px 6px; border-radius: var(--r-sm);
+  color: var(--ink); text-decoration: none; font-size: 17px; font-weight: 680; letter-spacing: -0.01em;
+}
+.wk-brand .glyph { width: 22px; height: 22px; color: var(--gold); }
+.wk-brand:hover { background: var(--wash); }
+.wk-search {
+  position: relative; flex: 1 1 auto; min-width: 0; max-width: 680px; margin: 0 auto 0 8px; display: flex; align-items: center;
+}
+.wk-search > .glyph { position: absolute; left: 12px; width: 17px; height: 17px; color: var(--muted); pointer-events: none; }
+.wk-search input {
+  width: 100%; min-width: 0; height: 40px; padding: 0 40px 0 38px; font: inherit; font-size: 15px; color: var(--ink);
+  background: var(--inset); border: 1px solid var(--border-strong); border-radius: 999px; outline-offset: 1px;
+}
+.wk-search input::placeholder { color: var(--muted); }
+.wk-search input::-webkit-search-cancel-button { cursor: pointer; }
+.wk-kbd {
+  position: absolute; right: 12px; min-width: 20px; padding: 0 5px; font: 12px/18px ui-monospace, Menlo, Consolas, monospace;
+  text-align: center; color: var(--muted); border: 1px solid var(--border-strong); border-radius: 5px; pointer-events: none;
+}
+.wk-search input:focus ~ .wk-kbd, .wk-search input:not(:placeholder-shown) ~ .wk-kbd { display: none; }
+.wk-add-btn { flex: none; }
+.wk-add-btn .glyph { width: 17px; height: 17px; }
+.wk-run-pill {
+  flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 4px 12px; cursor: pointer;
+  font: inherit; font-size: 13px; color: var(--ink-2); background: var(--wash); border: 1px solid var(--border); border-radius: 999px;
+}
+.wk-run-pill:hover { color: var(--ink); border-color: var(--border-strong); }
+.wk-run-dot { width: 9px; height: 9px; flex: none; border-radius: 50%; background: var(--muted); }
+.wk-run-dot.s-running, .wk-run-dot.s-waiting { background: var(--series); box-shadow: 0 0 0 3px color-mix(in srgb, var(--series) 25%, transparent); }
+.wk-run-dot.s-ok, .wk-run-dot.s-done { background: var(--good); }
+.wk-run-dot.s-fail, .wk-run-dot.s-interrupted { background: var(--warning); }
+
+/* ---- the frame ---- */
+.wk-shell {
+  max-width: 1600px; margin: 0 auto; padding: 0 var(--gutter);
+  display: grid; grid-template-columns: 228px minmax(0, 1fr); gap: 0 26px; align-items: start;
+}
+.wk-rail {
+  position: sticky; top: var(--wk-head); max-height: calc(100vh - var(--wk-head)); overflow-y: auto; overscroll-behavior: contain;
+  padding: 16px 6px 32px 0; scrollbar-width: thin;
+}
+.wk-main { grid-column: 2; min-width: 0; max-width: none; margin: 0; padding: 18px 0 48px; display: block; }
+.wk-note { grid-column: 2; min-width: 0; padding: 14px 0 56px; }
+body.wk-has-note .wk-main { display: none; }
+.wk-banner {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 14px; padding: 10px 14px; font-size: 14px;
+  border-radius: var(--r-md); background: color-mix(in srgb, var(--warning) 14%, transparent); border: 1px solid color-mix(in srgb, var(--warning) 45%, transparent);
+}
+
+/* sections */
+.wk-sections { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+.wk-section {
+  display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 6px 10px; border-radius: var(--r-sm);
+  color: var(--ink-2); text-decoration: none; font-size: 14px; font-weight: 550;
+}
+.wk-section .glyph { width: 18px; height: 18px; flex: none; color: var(--muted); }
+.wk-section span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wk-section:hover { background: var(--wash); color: var(--ink); }
+.wk-section[aria-current="page"] { background: rgba(255, 255, 255, 0.1); color: var(--ink); font-weight: 650; box-shadow: inset 0 1px 0 var(--rim); }      /* where you are: as in the Agents Manager's own menu */
+.wk-section[aria-current="page"] .glyph { color: var(--gold); }
+.wk-count { font-size: 12px; font-weight: 550; color: var(--muted); }
+
+/* filters */
+.wk-facets { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--grid); }
+.wk-facets:empty { display: none; }
+.wk-facets-none { font-size: 13px; color: var(--muted); }
+.wk-facets-none:empty { display: none; }
+.wk-facet h3 { margin: 0 0 6px; padding: 0 10px; font-size: 11.5px; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.wk-facet { min-width: 0; }
+.wk-opts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; }
+.wk-opt {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 4px 10px; text-align: left; cursor: pointer;
+  font: inherit; font-size: 13.5px; color: var(--ink-2); background: none; border: 1px solid transparent; border-radius: var(--r-sm);
+}
+.wk-opt-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wk-opt-n { font-size: 12px; font-weight: 550; color: var(--muted); }
+.wk-opt::before {      /* a tick box */
+  content: ""; width: 14px; height: 14px; flex: none; border-radius: 4px; border: 1.5px solid var(--border-strong);
+}
+.wk-opt:hover { background: var(--wash); color: var(--ink); }
+.wk-opt[aria-pressed="true"] { color: var(--ink); font-weight: 600; background: color-mix(in srgb, var(--series) 11%, transparent); }
+.wk-opt[aria-pressed="true"]::before {
+  border-color: var(--series); background: var(--series);
+  box-shadow: inset 0 0 0 2.5px var(--surface);
+}
+.wk-opt.none { opacity: 0.45; }
+.wk-opt-more {
+  margin: 4px 0 0 6px; padding: 3px 4px; font: inherit; font-size: 12.5px; color: var(--link); background: none; border: 0; cursor: pointer;
+}
+.wk-opt-more:hover { text-decoration: underline; }
+
+/* ---- the list ---- */
+.wk-types { display: none; }
+.wk-list-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin-bottom: 10px; }
+.wk-list-title { font-size: 21px; font-weight: 680; letter-spacing: -0.015em; min-width: 0; overflow-wrap: anywhere; }
+.wk-list-n { font-size: 14px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+.wk-list-tools { display: flex; align-items: center; gap: 8px; }
+.wk-filter-btn { display: none; }
+.wk-sort select {
+  font: inherit; font-size: 13.5px; color: var(--ink); min-height: 34px; padding: 4px 30px 4px 12px; cursor: pointer;
+  background: var(--inset); border: 1px solid var(--border-strong); border-radius: var(--r-sm);
+}
+.wk-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.wk-chips:empty { display: none; }
+.wk-chip {
+  display: inline-flex; align-items: center; gap: 5px; min-height: 28px; max-width: 100%; padding: 3px 8px 3px 10px; cursor: pointer;
+  font: inherit; font-size: 12.5px; color: var(--ink); text-decoration: none;
+  background: color-mix(in srgb, var(--series) 11%, var(--inset)); border: 1px solid color-mix(in srgb, var(--series) 35%, transparent); border-radius: 999px;
+}
+.wk-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wk-chip .glyph { width: 13px; height: 13px; flex: none; color: var(--ink-2); }
+.wk-chip-k { color: var(--ink-2); }
+.wk-chip:hover { border-color: var(--series); }
+.wk-chip.clear { background: none; border-color: var(--border); color: var(--ink-2); }
+.wk-chip.missing { cursor: default; background: var(--wash); border-color: var(--border); color: var(--ink-2); }
+
+.wk-results { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); }
+.wk-results.compact { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.wk-more { display: flex; margin: 16px auto 0; }
+.wk-empty { margin: 24px 0; padding: 22px; text-align: center; color: var(--ink-2); border: 1px dashed var(--border-strong); border-radius: var(--r-md); }
+.wk-empty-ways { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+.wk-fulltext { margin-top: 26px; }
+.wk-fulltext h2 { margin-bottom: 10px; font-size: 15px; color: var(--ink-2); }
+
+/* a note in a list */
+.wk-card { min-width: 0; }
+.wk-card-link {
+  display: flex; flex-direction: column; gap: 5px; height: 100%; padding: 11px 14px 12px; color: var(--ink); text-decoration: none;
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-md);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.wk-card-link:hover { border-color: var(--border-strong); background: var(--surface); }
+.wk-card.on .wk-card-link { border-color: var(--series); background: color-mix(in srgb, var(--series) 8%, var(--surface)); }
+.wk-card-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; font-size: 12px; color: var(--muted); }
+.wk-card-who { color: var(--ink-2); font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60%; }
+.wk-card-when::before { content: "· "; }
+.wk-card-title {
+  font-size: 15px; font-weight: 650; line-height: 1.32; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+}
+.wk-card-text {
+  font-size: 13.5px; line-height: 1.45; color: var(--ink-2); overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
+}
+.wk-card-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: auto; padding-top: 2px; font-size: 12.5px; color: var(--ink-2); }
+.wk-card-foot .tag { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.wk-metric { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.wk-metric .glyph { width: 14px; height: 14px; color: var(--muted); }
+.compact .wk-card-link { padding: 8px 12px; gap: 3px; }
+.compact .wk-card-title { font-size: 14px; -webkit-line-clamp: 1; line-clamp: 1; }
+.compact .wk-card-text { -webkit-line-clamp: 2; line-clamp: 2; font-size: 13px; }
+
+.wk-badge {
+  display: inline-flex; align-items: center; min-height: 19px; padding: 0 7px; border-radius: 999px; white-space: nowrap;
+  font-size: 11.5px; font-weight: 650; color: var(--ink); background: var(--wash); border: 1px solid var(--border);
+}
+.wk-badge.p-x { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.wk-badge.p-instagram { background: color-mix(in srgb, #d6249f 16%, transparent); border-color: color-mix(in srgb, #d6249f 34%, transparent); }
+.wk-badge.p-youtube { background: color-mix(in srgb, #e62117 15%, transparent); border-color: color-mix(in srgb, #e62117 34%, transparent); }
+.wk-badge.p-web, .wk-badge.k-site { background: color-mix(in srgb, var(--series) 14%, transparent); border-color: color-mix(in srgb, var(--series) 34%, transparent); }
+.wk-badge.k-repo { background: color-mix(in srgb, #8250df 15%, transparent); border-color: color-mix(in srgb, #8250df 34%, transparent); }
+.wk-badge.k-topic { background: color-mix(in srgb, #14a39a 16%, transparent); border-color: color-mix(in srgb, #14a39a 36%, transparent); }
+.wk-flag { display: inline-flex; align-items: center; gap: 3px; font-weight: 650; color: var(--ink); }
+.wk-flag .glyph { width: 13px; height: 13px; color: var(--warning); }
+
+/* ---- home ---- */
+.wk-home { display: grid; gap: 30px; max-width: 1240px; }
+.wk-hero h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+.wk-hero-counts { display: flex; flex-wrap: wrap; gap: 4px 0; margin-top: 4px; font-size: 14.5px; color: var(--ink-2); }
+.wk-hero-counts > a + a::before { content: "·"; margin: 0 8px; color: var(--muted); }
+.wk-hero-counts .muted { flex-basis: 100%; margin-top: 2px; }
+.wk-hero-counts a { color: var(--ink-2); text-decoration: none; font-weight: 550; }
+.wk-hero-counts a:hover { color: var(--link); text-decoration: underline; }
+.wk-runcard {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 14px 12px 16px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-md);
+}
+.wk-runcard:empty { display: none; }
+.wk-runcard-head { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 320px; font-size: 14px; }
+.wk-runcard-acts { display: flex; gap: 8px; }
+.wk-block-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.wk-block-head h2 { font-size: 17px; font-weight: 680; letter-spacing: -0.01em; }
+.wk-see-all { font-size: 13.5px; color: var(--link); text-decoration: none; white-space: nowrap; }
+.wk-see-all:hover { text-decoration: underline; }
+.wk-topic-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); }
+.wk-topic {
+  display: grid; gap: 5px; height: 100%; padding: 12px 14px; color: var(--ink); text-decoration: none; align-content: start;
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-md); border-top: 3px solid color-mix(in srgb, #14a39a 55%, transparent);
+}
+.wk-topic:hover { border-color: var(--border-strong); border-top-color: #14a39a; background: var(--surface); }
+.wk-topic-name { font-weight: 650; font-size: 15px; line-height: 1.3; }
+.wk-topic-text {
+  font-size: 13px; line-height: 1.45; color: var(--ink-2);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
+}
+.wk-topic-n { font-size: 12.5px; color: var(--muted); }
+.wk-people { display: flex; flex-wrap: wrap; gap: 6px; }
+.wk-person {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 4px 6px 4px 12px; color: var(--ink); text-decoration: none;
+  font-size: 13.5px; background: var(--panel); border: 1px solid var(--border); border-radius: 999px;
+}
+.wk-person b { min-width: 22px; padding: 0 6px; font-size: 12px; text-align: center; color: var(--ink-2); background: var(--wash); border-radius: 999px; }
+.wk-person:hover { border-color: var(--border-strong); }
+.wk-looks { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
+.wk-look {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1px 10px; align-items: center; padding: 10px 14px;
+  color: var(--ink); text-decoration: none; background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-md);
+}
+.wk-look .glyph { grid-row: span 2; width: 18px; height: 18px; color: var(--muted); }
+.wk-look-text { font-weight: 600; font-size: 14px; }
+.wk-look-note { grid-column: 2; font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wk-look:hover { border-color: var(--border-strong); }
+
+/* ---- a note ---- */
+.wk-note-bar { display: flex; align-items: center; gap: 10px; min-width: 0; margin-bottom: 14px; }
+.wk-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-width: 0; font-size: 13px; color: var(--muted); }
+.wk-crumbs a { color: var(--ink-2); text-decoration: none; }
+.wk-crumbs a:hover { color: var(--link); text-decoration: underline; }
+.wk-note-head { display: grid; gap: 10px; max-width: 820px; }
+.wk-note-title { font-size: 26px; font-weight: 700; line-height: 1.22; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.wk-note-file { margin-top: -6px; font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+.wk-note-lead { font-size: 16.5px; line-height: 1.5; color: var(--ink-2); }
+.wk-facts { display: grid; gap: 6px; margin: 2px 0 0; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
+.wk-fact { min-width: 0; padding: 7px 10px 8px; border-radius: var(--r-sm); background: var(--wash); border: 1px solid var(--border); }
+.wk-fact dt { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.wk-fact dd { margin: 1px 0 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.wk-fact dd a { color: var(--link); text-decoration: none; }
+.wk-fact dd a:hover { text-decoration: underline; }
+.wk-note-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.wk-note-acts .glyph { width: 15px; height: 15px; }
+.wk-note-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.wk-note-warn { display: flex; gap: 8px; align-items: flex-start; }
+.wk-note-warn .glyph { width: 18px; height: 18px; flex: none; color: var(--warning); margin-top: 1px; }
+.wk-note-missing, .wk-loading-note { color: var(--ink-2); }
+
+.wk-note-body { max-width: 820px; margin-top: 22px; font-size: 15.5px; line-height: 1.65; overflow-wrap: anywhere; }
+.wk-note-body > :first-child { margin-top: 0; }
+.wk-note-body h2 { margin: 26px 0 8px; font-size: 19px; font-weight: 680; letter-spacing: -0.01em; }
+.wk-note-body h3 { margin: 20px 0 6px; font-size: 16px; font-weight: 650; color: var(--ink); }
+.wk-note-body h4 { margin: 16px 0 4px; font-size: 15px; font-weight: 650; }
+.wk-note-body p { margin: 0 0 12px; }
+.wk-note-body ul, .wk-note-body ol { margin: 0 0 12px; padding-left: 1.4em; }
+.wk-note-body ul { list-style: disc; }
+.wk-note-body ol { list-style: decimal; }
+.wk-note-body li { margin: 3px 0; }
+.wk-note-body li > ul, .wk-note-body li > ol { margin: 3px 0 0; }
+.wk-note-body li.task { list-style: none; margin-left: -1.2em; }
+.wk-note-body li.task::before { content: "☐ "; color: var(--muted); }
+.wk-note-body li.task.done::before { content: "☑ "; }
+.wk-note-body blockquote { margin: 0 0 14px; padding: 2px 0 2px 14px; color: var(--ink-2); border-left: 3px solid var(--border-strong); }
+.wk-note-body blockquote p { margin-bottom: 8px; }
+.wk-note-body hr { border: 0; border-top: 1px solid var(--grid); margin: 20px 0; }
+.wk-note-body code { -webkit-box-decoration-break: clone; box-decoration-break: clone; font: 0.88em/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; padding: 1px 5px; border-radius: 5px; background: var(--wash); border: 1px solid var(--border); }
+.wk-note-body pre { margin: 0 0 14px; padding: 12px 14px; overflow-x: auto; border-radius: var(--r-sm); background: var(--wash); border: 1px solid var(--border); }
+.wk-note-body pre code { padding: 0; border: 0; background: none; font-size: 13px; }
+.wk-note-body mark { background: color-mix(in srgb, var(--warning) 35%, transparent); color: inherit; border-radius: 3px; padding: 0 2px; }
+.wk-table { margin: 0 0 14px; overflow-x: auto; }
+.wk-table table { border-collapse: collapse; font-size: 14px; }
+.wk-table th, .wk-table td { padding: 6px 10px; text-align: left; border-bottom: 1px solid var(--grid); vertical-align: top; }
+.wk-table th { font-weight: 650; border-bottom-color: var(--border-strong); }
+.wk-wl { color: var(--link); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--link) 35%, transparent); }
+.wk-wl:hover { border-bottom-color: var(--link); }
+.wk-ext { color: var(--link); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--link) 40%, transparent); text-underline-offset: 2px; }
+.wk-ext:hover { text-decoration-color: var(--link); }
+.wk-missing { color: var(--muted); border-bottom: 1px dotted var(--border-strong); }
+.wk-callout { margin: 0 0 14px; padding: 10px 14px; border-radius: var(--r-sm); border: 1px solid var(--border); border-left: 4px solid var(--series); background: color-mix(in srgb, var(--series) 7%, transparent); }
+.wk-callout.c-warning, .wk-callout.c-caution, .wk-callout.c-attention, .wk-callout.c-danger {
+  border-left-color: var(--warning); background: color-mix(in srgb, var(--warning) 11%, transparent);
+}
+.wk-callout-title { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; font-weight: 650; }
+.wk-callout-title .glyph { width: 17px; height: 17px; color: var(--warning); }
+.wk-callout > p:last-child { margin-bottom: 0; }
+p.wk-callout { margin: 0; }
+/* below the line tools/wiki.py keeps up to date: the facts it collected, quieter than the writing above */
+.wk-generated { margin-top: 26px; padding-top: 6px; font-size: 14.5px; color: var(--ink-2); border-top: 1px dashed var(--border-strong); }
+.wk-generated h2 { font-size: 16px; color: var(--ink); }
+.wk-note-more { max-width: 820px; margin-top: 30px; }
+.wk-note-more h2 { margin-bottom: 10px; font-size: 16px; font-weight: 680; }
+
+/* ---- sheets ---- */
+.wk-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.wk-add-sheet form { display: grid; gap: 12px; }
+.wk-add-sheet textarea {
+  width: 100%; min-height: 130px; resize: vertical; font: 14px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--ink);
+  background: var(--wash); border: 1px solid var(--border-strong); border-radius: var(--r-sm); padding: 9px 11px;
+}
+.wk-add-check { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 30vh; overflow-y: auto; font-size: 13px; }
+.wk-add-check:empty { display: none; }
+.wk-add-check li { display: flex; gap: 8px; align-items: baseline; min-width: 0; padding: 4px 8px; border-radius: var(--r-xs); background: var(--wash); }
+.wk-add-check li.known { color: var(--ink-2); }
+.wk-add-check li.bad { color: var(--ink); background: color-mix(in srgb, var(--warning) 14%, transparent); }
+.wk-add-check a { color: var(--link); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.wk-add-host { font-weight: 600; white-space: nowrap; }
+.wk-add-new { color: var(--good); font-weight: 600; }
+.wk-run-sheet { width: min(640px, calc(100vw - 24px)); }
+.wk-run-body { display: grid; gap: 10px; }
+.wk-run-body h3 { margin: 6px 0 0; }
+.wk-run-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 15px; }
+.wk-inbox { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 12.5px; max-height: 22vh; overflow-y: auto; }
+.wk-inbox li { overflow-wrap: anywhere; padding: 3px 8px; border-radius: var(--r-xs); background: var(--wash); }
+.wk-report, .wk-log-text {
+  margin: 0; padding: 10px 12px; max-height: 40vh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere;
+  font: 12.5px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--wash); border: 1px solid var(--border); border-radius: var(--r-sm);
+}
+.wk-log { margin-top: 10px; }
+.wk-log summary { cursor: pointer; font-size: 13.5px; font-weight: 600; color: var(--ink-2); padding: 4px 0; }
+.wk-log-text:empty::before { content: "Nothing yet."; color: var(--muted); }
+.wk-filter-sheet { width: min(420px, calc(100vw - 24px)); }
+.wk-filter-sheet .wk-facets { margin-top: 4px; padding-top: 0; border-top: 0; }
+
+.wk-dock { display: none; }
+
+/* ---- wide: the note beside the list ---- */
+@media (min-width: 1100px) {
+  body.wk-v-browse.wk-has-note .wk-shell { grid-template-columns: 228px minmax(330px, 0.85fr) minmax(0, 1.3fr); }
+  body.wk-v-browse.wk-has-note .wk-main { display: block; }
+  body.wk-v-browse.wk-has-note .wk-results { grid-template-columns: minmax(0, 1fr); }
+  body.wk-v-browse.wk-has-note .wk-note {
+    grid-column: 3; position: sticky; top: var(--wk-head); max-height: calc(100vh - var(--wk-head)); overflow-y: auto;
+    overscroll-behavior: contain; margin-left: -4px; padding: 14px 6px 56px 26px; border-left: 1px solid var(--border);
+  }
+  body.wk-v-browse.wk-has-note .wk-list-head { align-items: flex-start; }
+}
+
+/* ---- phones ---- */
+@media (max-width: 699px) {
+  body.wk { --wk-head: 54px; padding-bottom: calc(98px + env(safe-area-inset-bottom)); }
+  .wk-top { gap: 6px; padding: max(6px, env(safe-area-inset-top)) 10px 6px; }
+  .wk-brand span, .wk-add-btn span, .wk-kbd { display: none; }
+  .wk-brand { padding: 4px; }
+  .wk-search { margin: 0; }
+  .wk-search input { height: 38px; font-size: 16px; padding-right: 12px; }
+  .wk-add-btn { width: 38px; min-height: 38px; padding: 0; border-radius: 50%; }
+  .wk-run-pill { padding: 4px 9px; }
+  .wk-run-pill span + span { display: none; }
+  .wk-shell { grid-template-columns: minmax(0, 1fr); padding: 0 12px; }
+  .wk-rail { display: none; }
+  .wk-main, .wk-note { grid-column: 1; }
+  .wk-main { padding-top: 12px; }
+  .wk-types {
+    display: flex; gap: 6px; margin: 0 -12px 12px; padding: 0 12px 2px; overflow-x: auto; scrollbar-width: none;
+  }
+  .wk-types::-webkit-scrollbar { display: none; }
+  .wk-type {
+    display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 34px; padding: 4px 12px; border-radius: 999px;
+    color: var(--ink-2); text-decoration: none; font-size: 13.5px; font-weight: 550; background: var(--panel); border: 1px solid var(--border);
+  }
+  .wk-type[aria-selected="true"] { color: var(--ink); font-weight: 650; border-color: var(--border-strong); background: rgba(255, 255, 255, 0.13); }
+  .wk-list-title { font-size: 19px; }
+  .wk-filter-btn { display: inline-flex; }
+  .wk-filter-btn[hidden] { display: none; }
+  .wk-results.grid, .wk-results { grid-template-columns: minmax(0, 1fr); }
+  .wk-hero h1 { font-size: 24px; }
+  .wk-home { gap: 26px; }
+  .wk-note-title { font-size: 22px; }
+  .wk-note-body { font-size: 15.5px; }
+  .wk-facts { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+  /* the bar at the bottom, in thumb reach: the same floating glass bar as the Agents Manager's own page */
+  .wk-dock {
+    position: fixed; z-index: 6; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); bottom: calc(12px + env(safe-area-inset-bottom));
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); max-width: 520px; margin: 0 auto; padding: 6px; border-radius: 26px;
+    /* the list scrolls under it: a denser tint than other floating glass, so nothing behind reads through the labels */
+    background: linear-gradient(180deg, rgba(40, 47, 68, 0.88), rgba(19, 24, 39, 0.9));
+    box-shadow: inset 0 1px 0 var(--rim), inset 0 -1px 0 rgba(0, 0, 0, 0.24), var(--shadow-float);
+  }
+  .wk-dock a, .wk-dock button {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 52px; padding: 0;
+    font: inherit; font-size: 11.5px; font-weight: 650; color: var(--ink-2); text-decoration: none; background: none; border: 0; border-radius: 20px; cursor: pointer;
+    touch-action: manipulation;
+  }
+  .wk-dock .glyph { width: 22px; height: 22px; }
+  .wk-dock [aria-current="page"] { color: var(--ink); background: rgba(255, 255, 255, 0.12); box-shadow: inset 0 1px 0 var(--rim); }
+  /* filters come up from the bottom edge */
+  dialog.wk-filter-sheet {
+    width: 100%; max-width: 100%; margin: auto 0 0; max-height: 86dvh; border-radius: 18px 18px 0 0; border-width: 1px 0 0;
+    padding-bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+  .wk-filter-sheet .sheet-actions {      /* flush with the sheet's bottom edge, over the list as it scrolls */
+    position: sticky; bottom: calc(-14px - env(safe-area-inset-bottom)); z-index: 1;
+    margin: 0 -18px calc(-14px - env(safe-area-inset-bottom)); padding: 10px 18px calc(14px + env(safe-area-inset-bottom));
+    background: var(--surface); border-top: 1px solid var(--grid);
+  }
+  .wk-filter-sheet .wk-opt { min-height: 40px; font-size: 15px; }
+}
+
+/* the Glass look: the header floats over the page */
+:root[data-look="glass"] .wk-top { box-shadow: var(--shadow-float); }
+/* the Simple look: solid, no shadows */
+:root:not([data-look="glass"]) .wk-dock { background: var(--surface-2); box-shadow: none; }
+:root:not([data-look="glass"]) .wk-dock [aria-current="page"],
+:root:not([data-look="glass"]) .wk-section[aria-current="page"] { box-shadow: none; }
