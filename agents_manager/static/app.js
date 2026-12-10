@@ -941,7 +941,7 @@
   /** One request to the terminal service. -> { ok, text }: the name it settled on, or why it refused. */
   function terminalService(args, waitMs) {
     return new Promise((resolve) => {
-      let said = "", settled = false, ws = null;
+      let said = "", settled = false, ws = null, opened = false;
       const finish = (ok, text) => {
         if (settled) return;
         settled = true;
@@ -955,7 +955,7 @@
         ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/tty/ws?" + query, ["tty"]);
       } catch (e) { return finish(false, "This browser could not reach the terminal service."); }
       ws.binaryType = "arraybuffer";
-      ws.onopen = () => ws.send(new TextEncoder().encode(JSON.stringify({ AuthToken: "", columns: 120, rows: 24 })));
+      ws.onopen = () => { opened = true; ws.send(new TextEncoder().encode(JSON.stringify({ AuthToken: "", columns: 120, rows: 24 }))); };
       ws.onmessage = (ev) => {
         const data = new Uint8Array(ev.data);
         if (data[0] !== 48) return;                 // "0" marks what the script printed; titles and settings are not for us
@@ -963,7 +963,9 @@
         const line = /LAM-(OK|ERROR) ([^\r\n]*)\r?\n/.exec(said);
         if (line) finish(line[1] === "OK", line[2]);
       };
-      ws.onclose = () => finish(false, "The terminal service is not answering. Is it running?");
+      // Reached, then closed without a word: the service is running, and what was asked may have been done all the same.
+      ws.onclose = () => finish(false, opened ? "The terminal service closed without an answer. Check before you try again: it may have been done."
+        : "The terminal service is not answering. Is it running?");
     });
   }
 

@@ -4,6 +4,7 @@ secret, never change anything" properties are tested, not assumed."""
 import json
 import os
 import re
+import signal
 import socket
 import subprocess
 import sys
@@ -833,8 +834,8 @@ class ReadOnly(unittest.TestCase):
         # saved list to the closed one.
         self.assertEqual([line for line in code if "python" in line],
                          ['else vault=$(cd "$HERE/.." 2>/dev/null && /usr/bin/python3 -E -s -m agents_manager wiki-vault) || return 1; fi',
-                          "exec /usr/bin/python3 -E -s -m agents_manager save-terminals",
-                          'exec /usr/bin/python3 -E -s -m agents_manager forget-terminal "$one" "$group"',
+                          "/usr/bin/python3 -E -s -m agents_manager save-terminals; answered",
+                          '/usr/bin/python3 -E -s -m agents_manager forget-terminal "$one" "$group"; answered',
                           '(cd "$HERE/.." 2>/dev/null && /usr/bin/python3 -E -s -m agents_manager closed-terminal "$name") > /dev/null 2>&1 || true'])
         # The one file it ever removes or empties is its own marker for "bring the terminals back at login".
         self.assertEqual([line for line in code if re.search(r"\brm\b|: >", line)],
@@ -1024,6 +1025,64 @@ class TerminalService(unittest.TestCase):
         self.assertEqual(list(self.sessions()), ["work"])
         self.assertEqual(self.saved_names(), ["work", "other"])
         self.assertEqual(sorted(os.listdir(self.state)), ["saved-terminals.tsv"])
+
+
+class AnswerReachesThePage(unittest.TestCase):
+    """ttyd closes the page's connection the moment attach.sh ends, and now and then before it has passed on the
+    line the script printed last. The page then said the terminal service was not answering, about a terminal
+    that had been made. So when ttyd started the script, it stays after its answer until the page, which has
+    read it, hangs up. Tried with a stand-in for the program that starts it: a script called ttyd, and one called
+    something else. Its home folder and tmux are a temporary folder's, and none of these requests starts anything."""
+
+    PARENT = '#!/bin/bash\nbash "$@"\nexit $?\n'       # starts the script as its child, as ttyd does
+    ASKED = [(["--no-such-request"], b"LAM-ERROR Unknown request.\n"),                       # fail
+             (["--at-login", "off"], b"LAM-OK off\n"),                                       # ok
+             (["--forget", "gone", "closed"], b"LAM-ERROR gone is not on the list any more.\n")]      # answered by the Agents Manager's own code
+
+    def start(self, parent, args, answer):
+        import tempfile
+        folder = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(folder.cleanup)
+        path = os.path.join(folder.name, parent)
+        with open(path, "w") as f:
+            f.write(self.PARENT)
+        os.chmod(path, 0o700)
+        env = {k: v for k, v in os.environ.items() if k not in ("TMUX", "TMUX_PANE")}
+        env.update(HOME=folder.name, TMUX_TMPDIR=folder.name)
+        p = subprocess.Popen([path, os.path.join(ROOT, "terminal", "attach.sh")] + args, env=env, stdin=subprocess.DEVNULL,
+                             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, start_new_session=True)
+        self.addCleanup(self.end, p)
+        self.assertEqual(p.stdout.readline(), answer, args)
+        return p
+
+    def end(self, p):
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except OSError:
+            pass
+        p.wait()
+        p.stdout.close()
+
+    def test_started_by_ttyd_it_stays_after_its_answer_until_the_page_hangs_up(self):
+        for args, answer in self.ASKED:
+            p = self.start("ttyd", args, answer)
+            time.sleep(0.3)
+            self.assertIsNone(p.poll(), args)                   # still there: ttyd has the time to pass the answer on
+            began = time.monotonic()
+            os.killpg(p.pid, signal.SIGHUP)                     # what ttyd does when the page closes the connection
+            self.assertEqual(p.stdout.read(), b"", args)        # ended, and nothing of it is left holding on
+            p.wait(timeout=5)
+            self.assertLess(time.monotonic() - began, 1.5, args)
+
+    def test_started_by_ttyd_and_never_hung_up_on_it_still_leaves_by_itself(self):
+        p = self.start("ttyd", *self.ASKED[0])
+        self.assertEqual(p.wait(timeout=10), 1)                 # with its own answer's code
+
+    def test_started_by_anything_else_it_leaves_at_once(self):
+        for args, answer in self.ASKED:
+            p = self.start("login", args, answer)
+            p.wait(timeout=1.5)                                 # the restore at login, or you by hand, never wait
+        self.assertEqual(p.returncode, 1)
 
 
 @unittest.skipUnless(os.access("/usr/bin/tmux", os.X_OK), "tmux is not installed")

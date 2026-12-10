@@ -36,8 +36,16 @@ SAVED="$HOME/.local/state/lelelilo-agents-manager/saved-terminals.tsv"
 CLOSED="$HOME/.local/state/lelelilo-agents-manager/closed-terminals.tsv"     # terminals you closed: they come back only one by one
 AT_LOGIN="$HOME/.local/state/lelelilo-agents-manager/restore-at-login"      # while this file exists, lelelilo-agents-manager-restore.service acts at login
 
-fail() { printf 'LAM-ERROR %s\n' "$1"; exit 1; }
-ok() { printf 'LAM-OK %s\n' "$1"; exit 0; }
+# ttyd ends the page's connection the moment this script ends, and now and then (about 1 time in 20, measured) it
+# does so before it has passed on the line this script printed last. The page then said the terminal service was
+# not answering, about something that had been done. So when ttyd is what started this script, it stays a moment
+# after its answer. The page hangs up as soon as it has read the answer, and a hang-up ends this script at once,
+# so nobody waits for it. Started any other way (the restore at login, by hand) it leaves at once.
+by_ttyd() { [[ "$(< "/proc/$PPID/comm")" == ttyd ]] 2>/dev/null; }
+stay() { by_ttyd && sleep 2; }
+fail() { printf 'LAM-ERROR %s\n' "$1"; stay; exit 1; }
+ok() { printf 'LAM-OK %s\n' "$1"; stay; exit 0; }
+answered() { local code=$?; stay; exit "$code"; }      # after a program that has printed the answer itself
 exists() { tmux has-session -t "=$1" 2>/dev/null; }
 
 # The Emdash app starts tmux sessions of its own, finds them again by name and expects them to be there,
@@ -165,7 +173,7 @@ skip() { skipped+="${skipped:+, }$1"; }
 case "${1:-}" in
   --save)
     cd "$HERE/.." 2>/dev/null || fail "The Agents Manager's own folder was not found."
-    exec /usr/bin/python3 -E -s -m agents_manager save-terminals
+    /usr/bin/python3 -E -s -m agents_manager save-terminals; answered
     ;;
   --restore)
     if [[ $# -eq 1 ]]; then
@@ -200,7 +208,7 @@ case "${1:-}" in
     [[ $# -eq 3 && "$one" =~ $NEW_NAME_OK && ( "$group" == "lost" || "$group" == "closed" ) ]] || fail "Unknown request."
     [[ "$group" == "lost" ]] && exists "$one" && fail "$one is running. A terminal that is open stays saved."
     cd "$HERE/.." 2>/dev/null || fail "The Agents Manager's own folder was not found."
-    exec /usr/bin/python3 -E -s -m agents_manager forget-terminal "$one" "$group"
+    /usr/bin/python3 -E -s -m agents_manager forget-terminal "$one" "$group"; answered
     ;;
   --new)
     name="${2:-}"; how="${3:-}"
